@@ -1,0 +1,42 @@
+All runs were on the same machine, comparing against MSYS2 (bash 5.2, GNU
+make 4.4.1, gawk 5.x) with identical output.
+
+## Shell
+
+| workload | qpsh | MSYS2 bash |
+|---|---|---|
+| 2000 × `x=$(echo hi)` | 0.07 s | 47.6 s |
+| 500 × `echo … \| { read …; }` | 0.30 s | 31.9 s |
+| 100k shell function calls | 1.08 s | 5.2 s |
+| 300k-iteration arithmetic loop | 0.83 s | 1.59 s |
+| 300 native process spawns | 4.8 s | 14.0 s |
+
+## make
+
+| workload | qpsh make | MSYS2 make |
+|---|---|---|
+| CMake "Unix Makefiles" project, 48 C files, `-j32` | 1.30 s | 4.70 s |
+| same, no-op rebuild | 0.70 s | 1.20 s |
+| same, one file touched | 0.73 s | 1.86 s |
+| recursive make, 4 sub-makes × 40 jobs of 0.2 s, `-j32` | 1.15 s | 6.51 s |
+| 5000-target makefile, no-op | 0.27 s | 1.08 s |
+
+In the recursive build the jobserver held exactly 32 concurrent jobs. The
+ideal time for that workload is 1.0 s.
+
+## awk
+
+On a 100 MB file of 3.2M lines and 5 columns:
+
+| program | qpsh awk | gawk (MSYS2) |
+|---|---|---|
+| `{s+=$3} END{print s}` | 0.4–0.6 s | 1.7 s |
+| `-F, '{print $2}'` | 0.40 s | 1.55 s |
+| `/foo/ {n++}` | 0.27–0.37 s | 4.0 s |
+| word frequency (16M words) | 3.5–4.0 s | 13.1 s |
+
+## Decoders in organic
+
+These are zstd and bzip2 decoders written from scratch for conda packages.
+Decompressing a 6 MB zstd file takes 0.10 s through qpsh, including
+process start, against 0.31 s for the reference `zstd` from MSYS2.
