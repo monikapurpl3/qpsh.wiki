@@ -1,6 +1,23 @@
 All runs were on the same machine, comparing against MSYS2 (bash 5.2, GNU
 make 4.4.1, gawk 5.x) with identical output.
 
+## A real project: FFmpeg 9.1
+
+`examples/build-ffmpeg.sh` builds FFmpeg 9.1 from a clean checkout with
+qpsh alone. organic installs nasm, zlib, dav1d, opus, lame, x264 and webp
+from conda-forge (17 packages in under a second); qpsh's own `configure`
+shell, make and pkg-config do the rest. There is no MSYS2 and no manual
+setup: the Visual Studio environment loads by itself.
+
+| | MSVC (`cl`) | clang (`clang-cl` + `lld-link`) |
+|---|---|---|
+| `configure` | 41 s | 42 s |
+| `make -j32` | 93 s | 124 s |
+| `make install` | 18 s | 20 s |
+
+The resulting `ffmpeg.exe` encodes H.264 (x264), MP3 (lame), Opus and
+WebP, and both builds produce identical output files.
+
 ## Shell
 
 | workload | qpsh | MSYS2 bash |

@@ -124,6 +124,21 @@ search path is the current project's prefixes, so it works without
 `PKG_CONFIG_PATH`. `qpsh --install` links `pkg-config.exe`, so native CMake
 (`pkg_check_modules`) and meson use it too.
 
+## Smoothing over Windows packaging
+
+Two things that usually cost an afternoon happen automatically:
+
+* **Development files split into another package.** If a package you
+  add installs nothing to build against (no headers, import libraries or
+  `.pc` files), organic looks for its development companion (`X-devel`,
+  `libX-devel`, `X-dev`) and adds that as well. For example, `organic add
+  dav1d` also adds `dav1d-devel`, which has `dav1d.h`, `dav1d.lib` and
+  `dav1d.pc`.
+* **Library names.** Unix-style build systems link with `-lfoo`, which
+  MSVC reads as `foo.lib`, but many packages ship `libfoo.lib`. organic
+  also installs such a library as `foo.lib` (a hardlink) when nothing else
+  has that name. For example, `-lmp3lame` finds lame's `libmp3lame.lib`.
+
 ## What organic does not do
 
 * **Python packages.** Use pip or uv. Packages that need Python are only

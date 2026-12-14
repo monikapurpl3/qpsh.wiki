@@ -33,6 +33,13 @@ and more.
 
 `organic` and `pkg-config`/`pkgconf`: see [[organic]].
 
+## `link`
+
+`link` (coreutils) is a *weak* applet. When a real `link.exe` is on `PATH`
+(MSVC's linker, once the Visual Studio environment is loaded), that one is
+used. `link.exe` written out always means a program. `qpsh --install`
+doesn't create a `link.exe`, so CMake and meson always find MSVC's linker.
+
 ## Using the Windows or MSYS version instead
 
 `QPSH_NATIVE="find sort"` makes the listed names resolve to the program on

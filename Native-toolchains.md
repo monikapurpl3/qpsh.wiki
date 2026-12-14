@@ -9,6 +9,15 @@ qpsh loads a toolchain's environment the moment it is needed:
     needs the MSVC headers and libraries.
 * **Intel oneAPI**: when `icx`, `icpx`, `ifx` or `ifort` isn't on `PATH`.
 
+The environment is also loaded:
+
+* when you only look a tool up: `command -v cl`, `type cl`;
+* for compiler wrappers whose first argument is a toolchain command:
+  `ccache cl`, `sccache clang-cl`, FFmpeg's `mscl cl.exe`;
+* for MSVC tools started by their full path from a Visual Studio folder,
+  for example `"$(dirname "$(command -v cl)")/link"`. A tool of the same
+  name elsewhere, such as Git's coreutils `link.exe`, doesn't trigger it.
+
 It prints one line the first time, for example `qpsh: loaded the MSVC
 x64 environment for 'clang'`. `QPSH_AUTO_ENV=0` turns this off.
 

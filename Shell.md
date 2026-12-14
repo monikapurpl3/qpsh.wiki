@@ -62,3 +62,4 @@ selects POSIX mode.
   processes and stops in-process jobs.
 * Files have no POSIX permissions; `chmod` and `umask` are accepted and
   mostly ignored.
+* As on Cygwin and MSYS, `test -e/-f/-x/-s/-r foo` also accepts `foo.exe`.
