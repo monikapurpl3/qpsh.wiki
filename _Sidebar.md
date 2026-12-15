@@ -10,3 +10,4 @@
 * [[Environment variables]]
 * [[Benchmarks]]
 * [[Development]]
+* [[For AI agents]]

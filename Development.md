@@ -3,9 +3,9 @@
 | crate | contents |
 |---|---|
 | `crates/qpsh` | the shell: parser, expansion, executor, builtins, Win32 layer, line editor, make host, installer |
-| `crates/qcore` | the applet API shared by all crates (`Ctx`, `Host`), path helpers, glob |
+| `crates/qcore` | the applet API shared by all crates (`Ctx`, `Host`), path helpers, glob, DEFLATE and CRC-32 |
 | `crates/qmake` | GNU-compatible make |
-| `crates/qutils` | coreutils applets |
+| `crates/qutils` | coreutils applets, gzip |
 | `crates/qtext` | grep and sed |
 | `crates/qregex` | POSIX BRE/ERE engine (lazy DFA + Pike VM, SIMD prefilters) |
 | `crates/qawk` | awk |
@@ -13,7 +13,8 @@
 
 Everything is written against `std` and the Win32 API directly. There are
 no third-party crates. HTTP goes through WinHTTP and hashing through CNG,
-so TLS and proxies follow the system configuration.
+so TLS and proxies follow the system configuration. DEFLATE, zstd and
+bzip2 are implemented in-tree.
 
 ## Design notes
 

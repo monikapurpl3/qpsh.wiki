@@ -15,6 +15,7 @@ oneAPI, CMake, Ninja, Python and Git.
 * [[Environment variables]]
 * [[Benchmarks]]: numbers against MSYS2
 * [[Development]]: code layout, design, tests
+* [[For AI agents]]: how coding agents should drive qpsh
 
 ## How it is fast
 
