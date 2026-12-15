@@ -52,6 +52,21 @@ On a 100 MB file of 3.2M lines and 5 columns:
 | `/foo/ {n++}` | 0.27–0.37 s | 4.0 s |
 | word frequency (16M words) | 3.5–4.0 s | 13.1 s |
 
+## gzip
+
+Same machine (32 threads); best of five runs, including process start.
+
+| | qpsh gzip | qpsh `gzip -p 1` | GNU gzip 1.13 |
+|---|---|---|---|
+| 20 MB text, `-9` | 0.20 s | 2.64 s | 2.76 s |
+| 20 MB text, `-6` | 0.12 s | 0.90 s | 0.95 s |
+| 6.7 MB binary, `-9` | 0.19 s | 1.16 s | 1.25 s |
+| 6.7 MB binary, `-1` | 0.13 s | 0.22 s | 0.30 s |
+| decompress 20 MB text | 0.14 s | | 0.15 s |
+| decompress 6.7 MB binary | 0.10 s | | 0.12 s |
+
+Compressed sizes are within ±0.12% of GNU's.
+
 ## Decoders in organic
 
 These are zstd and bzip2 decoders written from scratch for conda packages.

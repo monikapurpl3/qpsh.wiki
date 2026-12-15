@@ -18,9 +18,14 @@ lists them all.
 
 * `gzip`, `gunzip`, `zcat`: GNU gzip compatible. That covers the options
   (`-c -d -k -l -t -v -N -r -S -1…-9`), suffix rules, concatenated
-  members, messages and exit codes. The output stays within 0.2% of GNU
-  gzip's size and both read each other's files. The DEFLATE code is
+  members, messages and exit codes. The output stays within about 0.1% of
+  GNU gzip's size, and both read each other's files. The DEFLATE code is
   qpsh's own.
+* Large inputs compress on all cores, the way pigz does: 128 KiB chunks,
+  each primed with the 32 KiB before it, joined into one ordinary gzip
+  stream. The bytes are the same whatever the thread count; `-p N` limits
+  the threads. Even on one core it is faster than GNU gzip (see
+  [[Benchmarks]]).
 
 ## Files and text processing
 
