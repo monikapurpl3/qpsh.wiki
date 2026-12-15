@@ -56,7 +56,7 @@ On a 100 MB file of 3.2M lines and 5 columns:
 
 Same machine (32 threads); best of five runs, including process start.
 
-| | qpsh gzip | qpsh `gzip -p 1` | GNU gzip 1.13 |
+| | qpsh gzip | qpsh `gzip -p 1` | GNU gzip 1.14 |
 |---|---|---|---|
 | 20 MB text, `-9` | 0.20 s | 2.64 s | 2.76 s |
 | 20 MB text, `-6` | 0.12 s | 0.90 s | 0.95 s |
