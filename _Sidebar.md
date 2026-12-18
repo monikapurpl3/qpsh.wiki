@@ -3,6 +3,7 @@
 * [[Home]]
 * [[Installing]]
 * [[Shell]]
+* [[Text and paths]]
 * [[Native toolchains]]
 * [[Make]]
 * [[organic]]
