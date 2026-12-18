@@ -28,7 +28,8 @@ the characters that match the pattern.
 
 Two deliberate differences from GNU coreutils, where GNU works on bytes
 and cuts characters apart: `cut -c` counts characters (as POSIX says, and
-as the coreutils of Fedora, RHEL and SUSE do), and `tr` with non-ASCII
+as the patched coreutils of RHEL-family systems do; checked on AlmaLinux
+10), and `tr` with non-ASCII
 operands works on characters (`tr čć cC`). `tr`'s classes such as
 `[:upper:]` are ASCII, as in GNU, and ASCII operands work on bytes, which
 leaves UTF-8 untouched.
@@ -71,7 +72,8 @@ get it intact.
 
 Windows editors may save UTF-8 with a byte order mark, and the `>` of
 Windows PowerShell 5 writes UTF-16. bash would take the mark for part of
-the first command (`﻿echo: command not found`); qpsh runs such scripts as
+the first command (`$'\357\273\277echo': command not found`); qpsh runs
+such scripts as
 written, however they are started (`sh x.sh`, `./x.sh`, `. x.sh`, with or
 without `#!`). Makefiles and the program files of `awk -f` and `sed -f`
 may have the mark too.

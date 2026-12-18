@@ -29,6 +29,7 @@ $ clang z.c -lz        # plain flags work too: INCLUDE and LIB point into the en
 | `organic update [NAME…]` | re-resolve to the newest allowed versions (all, or just these) |
 | `organic search TERM` | find packages on conda-forge, and in vcpkg if it is installed |
 | `organic info NAME` | versions, license and dependencies of a package |
+| `organic scan [DIR] [--add]` | read the project's build files: the libraries it uses, which are here, what to add for the rest (see below) |
 | `organic` | the library prefixes this directory uses, and whether they are active |
 | `organic list` | packages (pkg-config modules) in those prefixes |
 | `organic which NAME` | where a pkg-config module comes from, with its flags |
@@ -40,7 +41,8 @@ These options work with `add`, `remove`, `sync` and `update`:
 | option | |
 |---|---|
 | `-g`, `--global` | use the global environment instead of the project's |
-| `--vcpkg`, `--pixi`, `--conda` | choose the backend explicitly |
+| `--vcpkg` | in an organic project: take these libraries from vcpkg (the `[vcpkg]` section) |
+| `--pixi`, `--conda` | choose the backend explicitly |
 | `--refresh` | re-download the package index now (it is otherwise kept for an hour) |
 
 Specs use conda syntax: `zlib`, `"openssl>=3"`, `libpng=1.6`, `"zlib 1.3.*"`.
@@ -54,11 +56,11 @@ Which backend a project uses depends on the manifest in its directory
   go into `.organic/env` inside the project. `organic.lock` records the
   exact packages and their SHA-256 hashes, so commit both files; `organic
   sync` recreates the environment exactly. `.organic/` ignores itself in
-  git.
+  git. Libraries conda-forge doesn't have go in the `[vcpkg]` section
+  (below).
 * **`vcpkg.json`: vcpkg.** `organic add` runs `vcpkg add port` and `vcpkg
   install`. It uses vcpkg from `VCPKG_ROOT`, from `PATH`, or the copy
-  bundled with Visual Studio. In a directory without a manifest, `organic
-  add --vcpkg NAME` creates `vcpkg.json` (`vcpkg new --application`).
+  bundled with Visual Studio.
 * **`pixi.toml`: pixi.** organic calls `pixi add`, `pixi remove` and so on.
 
 A new project is created at the git repository root, or in the current
@@ -78,6 +80,75 @@ channel = "conda-forge"     # or another channel name or URL
 
 `organic add` and `organic remove` edit this file and keep your comments
 and formatting.
+
+### Libraries from vcpkg
+
+When conda-forge has no package of a name, `organic add` looks in vcpkg
+(if it is installed; the copy in Visual Studio counts) and puts the
+library in a `[vcpkg]` section; `--vcpkg` does that on purpose:
+
+```toml
+[dependencies]
+zlib = "*"
+
+[vcpkg]
+fdk-aac = "*"
+```
+
+```
+$ organic add fdk-aac
+organic: fdk-aac isn't on conda-forge; trying vcpkg, which builds from source
+organic: building fdk-aac with vcpkg (x64-windows, from source; packages built before come from vcpkg's cache)
+```
+
+vcpkg builds them into `.organic/vcpkg/vcpkg_installed/<triplet>`
+(x64-windows, or `VCPKG_DEFAULT_TRIPLET`), which is part of the
+project's environment like `.organic/env`: `pkg-config`, CMake and the
+compilers find them. vcpkg versions come from its registry baseline,
+which `organic.lock` records (`# vcpkg baseline: …`), so `organic sync`
+elsewhere builds the same versions; `organic update` moves to vcpkg's
+newest baseline. A name neither has is refused and `organic.toml` is
+left as it was.
+
+## Scanning a project
+
+`organic scan` reads a project's build files, without running them, and
+lists the libraries it can use:
+
+```
+$ organic scan
+Read CMakeLists.txt.
+
+    library   here       organic add  asked for by
+  * fdk-aac   2.0.3                   pkg_check_modules(fdk-aac)
+  * libpng    missing    conda-forge  find_package(PNG)
+  * zlib      1.3.2                   find_package(ZLIB)
+    libopus   missing    conda-forge  pkg_check_modules(opus)  [WITH_OPUS]
+
+Programs it looks for: Python3
+
+* = required (the others are optional or behind an option).
+Missing and required: organic add libpng
+Optional, not here (1): organic add NAME... for the ones you want.
+```
+
+| build system | what it reads |
+|---|---|
+| CMake | `find_package`, `pkg_check_modules`, `pkg_search_module`, `find_library`, `check_library_exists`, and the project's own `Find*.cmake` modules |
+| Meson | `dependency()`, `find_library()`, `required:` and `get_option()` |
+| autoconf | `PKG_CHECK_MODULES`, `PKG_CHECK_EXISTS`, `AC_CHECK_LIB`, `AC_SEARCH_LIBS`, `AC_CHECK_HEADERS` |
+| configure scripts | FFmpeg's `enabled X && require_pkg_config …`, pkg-config wrappers such as x264's, the checks of generated scripts |
+| makefiles | `pkg-config` calls and `-l` flags (only when there is no other build system) |
+
+A library is required when the build stops without it (`REQUIRED` outside
+any `if()`, a Meson `dependency()` without `required: false`, a
+`PKG_CHECK_MODULES` with no fallback); otherwise the switch that enables
+it is shown (`--enable-libfdk-aac`, `-Dglib=enabled`, `WITH_OPUS`).
+Apple-only and Unix-only parts (`if(APPLE)`, frameworks, ALSA, X11…) are
+left out, and programs the build looks for are listed apart. Each
+library maps to a conda-forge package, else a vcpkg port; Python packages
+of the same name are never picked. `organic scan --add` installs the
+missing required libraries.
 
 ## The global environment
 
