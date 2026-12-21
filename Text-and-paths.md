@@ -78,6 +78,23 @@ written, however they are started (`sh x.sh`, `./x.sh`, `. x.sh`, with or
 without `#!`). Makefiles and the program files of `awk -f` and `sed -f`
 may have the mark too.
 
+## Characters Windows doesn't allow in names
+
+Scripts name files with `:` (timestamps such as `build-10:30.log`) and
+sometimes `*`, `?`, `"`, `<`, `>` or `|`, which Windows doesn't allow in
+names. qpsh stores them as Cygwin and MSYS2 do: each becomes the
+private-use character U+F000 plus the character (`:` is U+F03A).
+
+* The shell and every tool see the real name: `echo hi > a:b`, `ls`,
+  globs, `find`, `cp`, `tar` (archives hold `a:b`) and `cd a:b` all work.
+* Files made by Git Bash or MSYS2 read back the same, and the other way
+  round.
+* Native programs see the stored name: `cmd /c dir` shows `a` + U+F03A +
+  `b`.
+* `a:b` is always a file name. Windows' drive-relative form ("`b` in the
+  current directory of drive A:") isn't used; `D:` alone still means that
+  drive.
+
 ## Paths over 260 characters
 
 qpsh and its tools handle long paths: `cd`, globs, make (including its

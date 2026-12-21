@@ -5,16 +5,40 @@ POSIX `sh`, plus the bash features that scripts actually use:
 * arrays and associative arrays (`declare -a`, `declare -A`, `mapfile`)
 * `[[ ]]` with `=~` and `BASH_REMATCH`, and `(( ))` arithmetic
 * parameter forms: `${var//pat/rep}`, `${var^^}`, `${var,,}`, `${var@Q}`,
-  `${var:off:len}`, `${!prefix*}`
-* brace expansion, `local`, `declare`, `printf -v`, here-strings
+  `${var:off:len}`, `${!prefix*}`, namerefs (`declare -n`)
+* brace expansion, `extglob` patterns, `GLOBIGNORE`, `local`, `declare`
+  (`declare -f` prints functions), `printf -v`, here-strings, `read -t`
 * process substitution `<(…)` and `>(…)`, through named pipes
-* `PIPESTATUS`, `set -o pipefail`, traps (`EXIT`, `ERR`, `INT`), `getopts`,
-  `select`
+* `PIPESTATUS`, `set -o pipefail`, traps (`EXIT`, `ERR`, `INT`, `TERM`,
+  `DEBUG` with `BASH_COMMAND`, `RETURN`; `set -E`/`-T`), `export -f`, `getopts`,
+  `select`, and `FUNCNAME`, `BASH_SOURCE`, `BASH_LINENO` and `caller` as
+  call stacks
 * job control: `&`, `wait`, `jobs` and `kill` (including in-process jobs,
   which end with status 143 like a SIGTERM), and `time`
 
 Invoked as `sh` it is still the same shell. `--posix` (or `set -o posix`)
 selects POSIX mode.
+
+## Conformance
+
+The shell is tested against the [Oils spec
+tests](https://github.com/oils-for-unix/oils/tree/master/spec), bash's own
+test suite, bats-core's test suite and real configure scripts, compared
+with bash 5.2:
+
+* Oils spec tests: the same output and exit status as bash in 83.5% of
+  2,429 cases.
+* bash 5.2's `tests/run-*`: 76.8% of the expected lines (bash itself:
+  99.7%).
+* bats-core 1.14.0's own tests: 451 of 482 pass (bash: 469).
+* Release configure scripts (expat, m4, make, pcre2, sed, xz) with MinGW
+  gcc: the same `config.h` as under MSYS2's bash, 4–8 times faster.
+
+Most of the remaining differences are interactive features (history
+expansion, `fc`, `bind`, prompt escapes), `cd`/`pwd` showing `C:/...`,
+signal details, and NUL bytes in strings. The scripts that run these
+suites, how to reproduce the numbers, and the full list are in
+[conformance/](https://github.com/monikapurpl3/qpsh/tree/main/conformance).
 
 ## Interactive use
 
@@ -30,7 +54,15 @@ selects POSIX mode.
 ## Paths
 
 * Paths are shown with forward slashes (`C:/Users/me`).
-* `/c/x`, `/cygdrive/c/x` and `/mnt/c/x` are accepted.
+* `/c/x`, `/cygdrive/c/x` and `/mnt/c/x` are accepted, also in patterns:
+  `/c/src/*.c` matches what `C:/src/*.c` does and keeps the `/c/`
+  spelling.
+* With `IFS=:` a drive's colon doesn't split a field, so a list of Windows
+  paths splits into the paths: `C:/a:D:/b:/usr/lib` gives `C:/a`, `D:/b`
+  and `/usr/lib`. A one-letter field followed by one starting with `/` or
+  `\` (`A:/home`) stays joined too.
+* `:`, `*`, `?`, `"`, `<`, `>` and `|` work in file names (see
+  [[Text and paths]]).
 * `/tmp` is the temp directory (`QPSH_TMP` overrides it).
 * `/dev/null`, `/dev/stdin`, `/dev/stdout` and `/dev/stderr` work.
 * Arguments to native programs are converted only when that is
@@ -57,9 +89,19 @@ selects POSIX mode.
 ## Differences from bash worth knowing
 
 * There is no `fork`: a subshell is a copy of the interpreter in the same
-  process, so `$$` and `$BASHPID` are the same in a subshell.
+  process. As in bash, `$$` stays the shell's process id in a subshell
+  while `$BASHPID` gets a number of its own (for `( … ) &` it is `$!`).
 * Signals map onto Windows: Ctrl-C interrupts, and `kill` terminates
-  processes and stops in-process jobs.
-* Files have no POSIX permissions; `chmod` and `umask` are accepted and
-  mostly ignored.
+  processes and stops in-process jobs. Their `TERM` trap runs; `kill $$`
+  from a subshell signals the shell itself (its trap runs, and the command
+  it is waiting for stops), so watchdog timeouts work.
+* Each subshell has its own job table, as in bash: `wait` in a subshell
+  waits only for the jobs that subshell started.
+* `chmod` stores Unix modes in an NTFS extended attribute, as WSL does;
+  `ls -l`, `stat` and `test -x` read them. `umask` applies to files the
+  shell creates with a redirection.
+* Background jobs that run inside qpsh (builtins, functions, subshells)
+  end when the shell exits; external programs keep running.
+* Strings are UTF-8 text: a NUL byte ends a string, and `$'\377'` gives
+  the character U+00FF, not the byte.
 * As on Cygwin and MSYS, `test -e/-f/-x/-s/-r foo` also accepts `foo.exe`.
