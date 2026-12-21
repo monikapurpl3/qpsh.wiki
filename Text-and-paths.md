@@ -58,6 +58,14 @@ $ cmd /c echo čćž日本
 
 `QPSH_UTF8_CONSOLE=0` leaves the code page alone.
 
+Started without a console at all (by a service, a GUI program, a CI agent
+or a parent that detached it), qpsh gives itself a hidden one in UTF-8
+before it starts the first native program, which inherits it. Without
+that, every native program would get a console of its own (a window, in
+the legacy code page) and its non-ASCII output would be mangled; sharing
+one hidden console also makes starting them faster (20 `cmd` runs: 1.5 s
+before, 0.44 s now).
+
 Text sent to the console that isn't valid UTF-8 comes from a program
 writing in the ANSI code page; qpsh shows it as that (`été`) rather than
 as `�`.
