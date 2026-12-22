@@ -26,11 +26,11 @@ tests](https://github.com/oils-for-unix/oils/tree/master/spec), bash's own
 test suite, bats-core's test suite and real configure scripts, compared
 with bash 5.2:
 
-* Oils spec tests: the same output and exit status as bash in 83.5% of
+* Oils spec tests: the same output and exit status as bash in 83.7% of
   2,429 cases.
-* bash 5.2's `tests/run-*`: 76.8% of the expected lines (bash itself:
+* bash 5.2's `tests/run-*`: 77.2% of the expected lines (bash itself:
   99.7%).
-* bats-core 1.14.0's own tests: 451 of 482 pass (bash: 469).
+* bats-core 1.14.0's own tests: 457 of 482 pass (bash: 469).
 * Release configure scripts (expat, m4, make, pcre2, sed, xz) with MinGW
   gcc: the same `config.h` as under MSYS2's bash, 4–8 times faster.
 
@@ -85,6 +85,10 @@ suites, how to reproduce the numbers, and the full list are in
 * Command lines over 32 KB are passed in a response file automatically.
 * `type` shows how a name resolves; `QPSH_NATIVE="find sort"` makes the
   listed applet names use the program on `PATH` instead.
+* A directory a script puts in front of `PATH` comes before the built-in
+  tools: with `PATH=$PWD/stubs:$PATH`, `date` runs `stubs/date`. The
+  `PATH` qpsh was started with doesn't replace them, so Windows' own
+  `sort.exe` and `find.exe` stay out of the way.
 
 ## Differences from bash worth knowing
 
