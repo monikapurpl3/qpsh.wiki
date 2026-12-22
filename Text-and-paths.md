@@ -49,7 +49,8 @@ ccz??
 
 So while qpsh runs it switches the console to UTF-8 (code page 65001, as
 `chcp 65001` does) and restores the previous code page when it exits, a
-crash included. Native programs then produce UTF-8 like every qpsh tool:
+crash included; with several qpsh processes in one console, the last one
+does. Native programs then produce UTF-8 like every qpsh tool:
 
 ```
 $ cmd /c echo čćž日本
