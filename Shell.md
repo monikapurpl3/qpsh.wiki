@@ -26,11 +26,11 @@ tests](https://github.com/oils-for-unix/oils/tree/master/spec), bash's own
 test suite, bats-core's test suite and real configure scripts, compared
 with bash 5.2:
 
-* Oils spec tests: the same output and exit status as bash in 83.7% of
+* Oils spec tests: the same output and exit status as bash in 83.8% of
   2,429 cases.
-* bash 5.2's `tests/run-*`: 77.2% of the expected lines (bash itself:
+* bash 5.2's `tests/run-*`: 77.3% of the expected lines (bash itself:
   99.7%).
-* bats-core 1.14.0's own tests: 457 of 482 pass (bash: 469).
+* bats-core 1.14.0's own tests: 468 of 482 pass (bash: 469).
 * Release configure scripts (expat, m4, make, pcre2, sed, xz) with MinGW
   gcc: the same `config.h` as under MSYS2's bash, 4–8 times faster.
 
@@ -95,10 +95,17 @@ suites, how to reproduce the numbers, and the full list are in
 * There is no `fork`: a subshell is a copy of the interpreter in the same
   process. As in bash, `$$` stays the shell's process id in a subshell
   while `$BASHPID` gets a number of its own (for `( … ) &` it is `$!`).
-* Signals map onto Windows: Ctrl-C interrupts, and `kill` terminates
-  processes and stops in-process jobs. Their `TERM` trap runs; `kill $$`
-  from a subshell signals the shell itself (its trap runs, and the command
-  it is waiting for stops), so watchdog timeouts work.
+* Ctrl-C works as in bash: every shell of a script gets it and runs its
+  own `INT` and `EXIT` traps, a child that handles it lets the script go
+  on, `trap '' INT` protects what the shell runs, and background jobs
+  don't get it. After Ctrl-C, `$?` in an `EXIT` trap is 130 (bash: the
+  status of the command before).
+* `kill` works on in-process jobs (`INT`, `TERM`, `USR1`... run their
+  traps) and on programs: `kill -INT` sends a program in the background
+  Ctrl-Break, which it can handle; other signals end it. `kill $$` from a
+  subshell signals the shell itself, so watchdog timeouts work. After
+  `fg`, a program that doesn't end on the first Ctrl-C ends on the
+  second.
 * Each subshell has its own job table, as in bash: `wait` in a subshell
   waits only for the jobs that subshell started.
 * `chmod` stores Unix modes in an NTFS extended attribute, as WSL does;
