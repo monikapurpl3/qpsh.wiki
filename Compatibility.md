@@ -42,6 +42,8 @@ is better on Windows, or just better, qpsh does:
   has no counterpart.
 * Strings can't hold NUL bytes or invalid UTF-8.
 * make's rules for RCS and SCCS.
+* Some commands: `dd`, `fmt`, `pr`, `shred`, `getopt`, `zgrep`, `zless` and the like,
+  `bzgrep`, `xzgrep`, `flock`, `uuidgen`, `locate` and a few rarer ones.
 
 [[Shell]], [[Make]] and [[Stability and limits]] have the details of each part.
 Found something else? That's a bug: please

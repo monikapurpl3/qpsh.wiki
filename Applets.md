@@ -22,6 +22,9 @@ forms.
 
 * `tar` reads and writes all of these formats by itself (`tar xf x.tar.zst`).
 * `xz` and `zstd` are the original libraries, built into qpsh.
+* Files of any size are handled in pieces, so they don't have to fit into memory.
+* `zstd` uses all cores (the original takes at most four); `-T4` or `--single-thread`
+  use fewer.
 * `gzip` is compatible with GNU gzip: options, suffix rules, concatenated members,
   messages and exit codes. Its output stays within about 0.1% of GNU gzip's
   size, and both read each other's files.
@@ -49,7 +52,7 @@ GNU does (`'a'$'\033''b'`), so a file's name can't send commands to the terminal
 
 * show: `cat`, `tac`, `head`, `tail`, `less` (`more`), `nl`, `od`, `hexdump`, `xxd`,
   `strings`
-* cut and join: `cut`, `paste`, `join`, `split`, `csplit`, `column`, `fold`, `fmt`,
+* cut and join: `cut`, `paste`, `join`, `split`, `csplit`, `column`, `fold`,
   `expand`, `unexpand`, `tr`, `rev`
 * sort and compare: `sort`, `uniq`, `comm`, `tsort`, `shuf`, `diff`, `cmp`, `wc`
 * convert: `iconv`, `dos2unix`, `unix2dos`, `numfmt`, `base64`, `base32`

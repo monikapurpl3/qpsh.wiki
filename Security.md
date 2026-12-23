@@ -4,8 +4,8 @@ What qpsh trusts, what it checks, and what it does to your PC.
 
 You build it from source, so there is no binary to trust. It has no
 third-party Rust packages; the only foreign code is the C source of two
-compression libraries, kept in the repository: liblzma 5.8.2 (not one of the
-backdoored releases 5.6.0 and 5.6.1) and zstd 1.5.7. The build runs none of
+compression libraries, kept in the repository: liblzma 5.8.5 (not one of the
+backdoored releases 5.6.0 and 5.6.1) and zstd 1.6.0. The build runs none of
 their scripts.
 
 qpsh has no telemetry and no automatic updates. It goes online only for
