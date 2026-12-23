@@ -32,8 +32,44 @@ configure scripts; [[Compatibility]] has the results.
 * Tab completion for commands, files, directories (after `cd`) and
   variables. `complete`, `compgen` and `compopt` define your own, as in bash.
 * The default prompt shows `user@host`, the directory and the git branch
-  (`\G` in `PS1`). `PROMPT_COMMAND` is supported.
+  (`\G` in `PS1`). `PROMPT_COMMAND` is supported, and `PS0`, which is shown
+  before a command runs.
 * `QPSH_LAST_MS` holds how long the last command took.
+
+### What the terminal is told
+
+An interactive shell sends the terminal (Windows Terminal, WezTerm, VS Code…)
+a few invisible escape sequences:
+
+| | sequence | what for |
+|---|---|---|
+| title | OSC 2 | the tab shows the folder, and the command while one runs |
+| folder | OSC 9;9 and OSC 7 | a duplicated tab or pane opens in the same folder |
+| marks | OSC 133 | jump from prompt to prompt, select one command's output, see which failed |
+
+Windows Terminal does the last with its `scrollToMark` action and
+`showMarksOnScrollbar` setting ([Microsoft's
+guide](https://learn.microsoft.com/windows/terminal/tutorials/shell-integration)).
+There is nothing to add to your prompt; if yours sends marks already, qpsh leaves
+them to it.
+
+`QPSH_TITLE` is the title, written like `PS1` (default `\w`); empty means none. A
+title set by `PS1` or `PROMPT_COMMAND` wins. The old title comes back when the
+shell ends. `QPSH_OSC=0` turns all of this off.
+
+### The clipboard
+
+`/dev/clipboard` is the clipboard's text, as in Cygwin:
+
+```sh
+git diff > /dev/clipboard
+sort -u /dev/clipboard
+```
+
+Text is UTF-8 with LF lines in the shell and gets CRLF lines on the clipboard.
+In an ssh session, writing sends the text to the clipboard of the PC you sit at
+(OSC 52, if its terminal allows it); reading isn't possible there. `clip` is
+Windows' own and works too.
 
 ## Paths
 

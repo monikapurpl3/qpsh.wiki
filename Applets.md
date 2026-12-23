@@ -39,6 +39,12 @@ forms.
 `chmod` stores Unix modes as WSL does, and `ls -l`, `test -x`, `cp` and `tar` use
 them. `chown` and `chgrp` accept everything and change nothing.
 
+`ls --hyperlink=auto` and `tree --hyperlink` make the names links that open in a
+click (Ctrl-click in Windows Terminal). `ls` writes control characters in names as
+GNU does (`'a'$'\033''b'`), so a file's name can't send commands to the terminal.
+
+`less -R` shows colours and links, and prints any other escape sequence as text.
+
 ## Working with text
 
 * show: `cat`, `tac`, `head`, `tail`, `less` (`more`), `nl`, `od`, `hexdump`, `xxd`,
