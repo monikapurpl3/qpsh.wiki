@@ -10,7 +10,7 @@ their scripts.
 
 qpsh has no telemetry and no automatic updates. It goes online only for
 **organic**, when you ask for packages, and to fetch `perl` once when a script
-needs it and you have none (`QPSH_AUTO_ENV=0` prevents that).
+needs it and you have none (`QPSH_AUTO_PERL=0` prevents that).
 
 It installs no service and changes no registry settings. It writes to:
 
@@ -61,18 +61,26 @@ Running a stranger's `./configure`, makefile or script gives it all your
 rights, in qpsh as in any other shell. Reading is safe: `organic scan` only
 reads build files, and the prompt reads the git branch without running git.
 
-**Entering a folder can matter too.** When you `cd` into a project, qpsh puts
-the project's library folders in front of `PATH` (see
-[[organic]]). If a downloaded project brings a ready-made `.organic`,
-`.pixi` or `vcpkg_installed` folder, the programs in it come before yours: a
-`git.exe` in there would run when you type `git`. The built-in commands
-(`ls`, `make`, `grep`…) aren't replaced that way. An interactive shell says
-`organic: using …` when it happens. For a project you don't trust:
+Entering a folder is safe too. When you `cd` into a project, qpsh puts the
+project's library folders in front of `PATH` (see [[organic]]), so a
+`git.exe` in there would run when you type `git`. That is why, as in direnv, it
+only uses folders **organic made on this PC**. A ready-made `.organic`, `.pixi`
+or `vcpkg_installed` that came with a download is left alone, with a note:
 
-```sh
-ORGANIC_AUTO=0          # in this shell; or set it for good in ~/.qpshrc
-cd suspicious-project
 ```
+organic: not using organic in C:/src/thing: no record that organic made it on this PC; `organic allow` if you trust this project
+```
+
+* `organic allow` uses it from then on, and names the programs in it that now
+  come before yours. The same goes for what pixi or vcpkg installed when
+  you ran them yourself.
+* `organic deny` takes that back.
+* The record is in `%LOCALAPPDATA%\organic\trusted`, not in the project. It has
+  the folder's ID in the file system: a project you rename stays allowed, and a
+  copy, or another one unpacked in the same place, has to be allowed again.
+* An allowed project stays allowed when its files change, for example after a
+  `git pull`. If that is a worry, `ORGANIC_AUTO=0` (in `~/.qpshrc`) turns off
+  project folders on `cd` altogether.
 
 qpsh never runs programs from the current folder unless you write `./name`,
 unlike `cmd`.

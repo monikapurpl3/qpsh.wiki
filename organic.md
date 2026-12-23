@@ -35,6 +35,7 @@ $ clang z.c -lz        # plain flags work too: INCLUDE and LIB point into the en
 | `organic list` | packages (pkg-config modules) in those prefixes |
 | `organic which NAME` | where a pkg-config module comes from, with its flags |
 | `organic env [--sh\|--cmd\|--pwsh]` | the environment for cmd, PowerShell or CI scripts |
+| `organic allow [DIR]`, `organic deny [DIR]` | use, or don't use, libraries that organic didn't install in this project itself (see [Activation](#activation)) |
 | `organic toolchain [NAME]` | show or set whose compiler the project's libraries are for (see below) |
 | `organic clean` | empty the package cache |
 
@@ -214,6 +215,11 @@ and then, from the environment:
 5. `VCPKG_ROOT/installed/<triplet>`
 6. `ORGANIC_PREFIX`, a `;`-list of your own prefixes
 7. the global environment
+
+Of a project's folders (1–3), only those organic made on this PC are used, since
+their programs come before yours. For one that came with a download, or that
+you made with pixi or vcpkg yourself, say `organic allow` once; [[Security]] has
+the details. Projects set up with an older qpsh need that once, too.
 
 `organic` lists what it found. `ORGANIC_AUTO=0` turns activation off, and
 `organic env` prints the same settings for other shells.

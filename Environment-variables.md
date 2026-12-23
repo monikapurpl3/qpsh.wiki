@@ -6,7 +6,8 @@ command` works too. To set one for good, put `export NAME=value` in `~/.qpshrc`
 
 | variable | effect |
 |---|---|
-| `QPSH_AUTO_ENV=0` | don't load the MSVC / oneAPI environments automatically, and don't fetch `perl` |
+| `QPSH_AUTO_ENV=0` | don't load the MSVC / oneAPI environments automatically |
+| `QPSH_AUTO_PERL=0` | don't fetch `perl` from conda-forge when a script needs it and you have none |
 | `QPSH_VSINSTALLDIR` | the Visual Studio installation to use |
 | `QPSH_NATIVE` | names of built-in commands to take from `PATH` instead: `QPSH_NATIVE="find sort"` |
 | `QPSH_NOARGCONV=1` | don't convert POSIX paths for native programs |
