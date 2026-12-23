@@ -34,6 +34,7 @@ $ clang z.c -lz        # plain flags work too: INCLUDE and LIB point into the en
 | `organic list` | packages (pkg-config modules) in those prefixes |
 | `organic which NAME` | where a pkg-config module comes from, with its flags |
 | `organic env [--sh\|--cmd\|--pwsh]` | the environment for cmd, PowerShell or CI scripts |
+| `organic toolchain [NAME]` | show or set whose compiler the project's libraries are for (see below) |
 | `organic clean` | empty the package cache |
 
 These options work with `add`, `remove`, `sync` and `update`:
@@ -109,6 +110,43 @@ which `organic.lock` records (`# vcpkg baseline: …`), so `organic sync`
 elsewhere builds the same versions; `organic update` moves to vcpkg's
 newest baseline. A name neither has is refused and `organic.toml` is
 left as it was.
+
+### Libraries for gcc, llvm-mingw and zig
+
+conda-forge's libraries are made with MSVC. The C ones work with every
+compiler, so all of them share `.organic/env`. The C++ ones only work with
+compilers compatible with MSVC (`cl`, clang, `clang-cl`, Intel's, nvcc).
+For the others, vcpkg builds the C++ libraries from source with your
+compiler:
+
+```
+$ export CC=gcc CXX=g++
+$ organic add spdlog zlib
+organic: conda-forge's spdlog is C++ made with MSVC, which gcc can't link
+organic: building spdlog from source with gcc (vcpkg, x64-mingw-dynamic-release)
+organic: WARNING: this compiles the libraries on this PC. [...]
+```
+
+Small libraries take seconds, big ones (Qt, OpenCV, Boost) an hour or more
+and gigabytes of disk space. vcpkg keeps what it built, so the next time is
+quick. Each family has a directory of its own (`.organic/vcpkg-gnu`,
+`.organic/vcpkg-llvm-mingw`, `.organic/vcpkg-zig`), so switching compilers
+doesn't rebuild anything.
+
+The compiler is, in this order:
+
+1. `ORGANIC_TOOLCHAIN`: `msvc`, `gnu`, `llvm-mingw` or `zig`;
+2. `CC`, then `CXX`, then `FC` (Fortran);
+3. `organic.toml`: `toolchain` under `[organic]`, which `organic toolchain
+   NAME` sets, or gcc if the project has `gcc` or `gxx` from organic;
+4. gcc, if it is on `PATH` and there is no Visual Studio;
+5. MSVC.
+
+`organic` shows which one applies and what isn't built for it yet.
+
+`organic add gcc gxx gfortran` installs gcc itself from conda-forge.
+binutils (`ar`, `windres`, `strip`) comes along, since conda-forge packages
+it separately.
 
 ## Scanning a project
 

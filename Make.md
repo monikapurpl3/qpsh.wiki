@@ -7,8 +7,14 @@ into qpsh.
   target- and pattern-specific variables.
 * All functions: `call`, `eval`, `foreach`, `let`, `intcmp`, `file`,
   `shell`, `wildcard`, `patsubst` and the rest.
-* Rules: static pattern rules, double-colon rules, order-only
+* Rules: static pattern rules, double-colon rules, grouped targets (`&:`
+  and patterns with several targets), order-only
   prerequisites, suffix rules, `vpath`/`VPATH`, `.SECONDEXPANSION`.
+* The built-in rules, in the same order: C, C++, Fortran, Ratfor, Pascal,
+  Modula-2, assembler, yacc, lex, Texinfo and TeX. Those for RCS and SCCS
+  are left out.
+* `make me a sandwich` works best as administrator.
+* Not supported: archive members as targets (`lib.a(x.o)`).
 * Special targets: `.PHONY`, `.SECONDARY`, `.INTERMEDIATE` (intermediate
   files are deleted afterwards, as in GNU make), `.PRECIOUS`,
   `.DELETE_ON_ERROR`, `.ONESHELL`, `.SILENT`, `.NOTPARALLEL`.
@@ -22,14 +28,17 @@ into qpsh.
 * Messages and exit codes match GNU make: "Nothing to be done", "is up to
   date", `*** [file:line: target] Error N`.
 
-There are 75 test cases recorded from GNU make 4.4.1 (see
+There are 88 test cases recorded from GNU make 4.4.1 (see
 [[Development]]).
 
 ## Windows adaptations
 
 * `-j` without a number uses all logical CPUs.
 * A target `foo` is satisfied by `foo.exe`.
-* File names compare case-insensitively.
+* File names compare case-insensitively, except that implicit rules tell
+  `x.F` from `x.f` and `x.C` from `x.c`.
+* Extra built-in rules for `.cxx`, `.f90`, `.F90` and `.exe`, used only
+  when no other rule applies.
 * Makefiles may have CRLF line endings.
 * Drive letters in rules (`C:/out/x.o:`) work.
 * The default `CC`, `CXX`, `AR` and `FC` name tools that are actually

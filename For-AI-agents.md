@@ -1,10 +1,11 @@
 *This page mirrors [docs/agents.md](https://github.com/monikapurpl3/qpsh/blob/main/docs/agents.md); `qpsh --agent-guide` prints the version that matches your build.*
 
 qpsh is a native POSIX environment for Windows. It gives you a fast
-`sh`/`bash`-compatible shell, GNU make, coreutils, grep, sed, awk, gzip,
-pkg-config, and **organic**, which gets C/C++ libraries. It has no MSYS2
-or Cygwin underneath, and it uses the toolchains already installed (Visual
-Studio, clang, Intel oneAPI, CMake, Python, Git).
+`sh`/`bash`-compatible shell, GNU make, coreutils, grep, sed, awk, tar,
+gzip, xz, bzip2, zstd, patch, m4, pkg-config, and **organic**, which gets
+C/C++ libraries. It has no MSYS2 or Cygwin underneath, and it uses the
+toolchains already installed (Visual Studio, clang, gcc, Intel oneAPI,
+CMake, Python, Git).
 
 When a task needs Unix tools, a `./configure` script, a Makefile, or
 compiling C/C++ on Windows, run it through qpsh. Don't install MSYS2
@@ -68,10 +69,50 @@ status 127. `set -e`, `set -u`, `set -o pipefail` and traps all work.
 * The file system is case-insensitive. Quote paths that contain spaces
   (`"C:/Program Files/…"`).
 * `$(…)` removes the CR from CRLF output of native programs.
+* `$PATH` is a `;`-separated list of Windows paths with forward slashes
+  (`C:/Windows/System32;…`), and `PATH_SEPARATOR` is `;`. Native programs
+  get the usual Windows form.
+
+## Text, file names and long paths
+
+* Text is UTF-8: file names, arguments, variables, and what the tools
+  read and write. Names like `čćž.txt`, `日本語.c` or emoji work in globs,
+  `ls`, `find`, `tar`, `make` and with native programs.
+* Text operations count characters: `${#x}`, `${x:1:2}`, `cut -c`, awk's
+  `length` and `substr`, `.` in sed and grep. `fold`, `wc -L` and `ls`
+  columns count display width (CJK and emoji take two columns).
+  `printf '%5s'` pads by bytes, as in bash. `${x^^}`, awk's `toupper` and
+  sed's `\U` convert character by character, so `ß` stays `ß`. `tr čć cC`
+  works on characters (GNU tr works on bytes and garbles them); `tr`'s
+  classes such as `[:upper:]` are ASCII, as in GNU.
+* While qpsh runs, the console uses the UTF-8 code page (`chcp 65001`);
+  the previous one is restored when qpsh exits. Native programs that
+  write through the console code page (cmd, C programs) then produce
+  UTF-8, in pipes too. `QPSH_UTF8_CONSOLE=0` leaves the code page alone.
+  Text sent to the console that isn't UTF-8 is shown as the ANSI code
+  page (`é` from an older program, not `�`).
+* Programs that read their command line in the ANSI code page (findstr,
+  some older tools) get characters outside it replaced (`č` becomes `c`
+  in code page 1252): Windows converts it for them. Programs that read
+  the Unicode command line (cmd, MSVC, most current tools) get it intact.
+* Scripts saved with a UTF-8 byte order mark, or as UTF-16 (the `>` of
+  Windows PowerShell 5), run as written. Makefiles and the files given to
+  `awk -f` and `sed -f` may have the mark too.
+* Paths over 260 characters work in qpsh and its tools (make, tar, find,
+  cp, chmod…). Windows keeps a program's working directory in at most 258
+  characters, so qpsh starts a native program in a longer directory by
+  its 8.3 short name; on a drive without short names (the default except
+  on the system drive) it says so instead of running the program. Whether
+  a native program can open long paths itself depends on the program and
+  on Windows' `LongPathsEnabled` setting.
+* File names that aren't valid Unicode (an unpaired UTF-16 surrogate,
+  which NTFS allows but normal programs don't create) show as `�` and
+  can't be opened by name; `rm -r` on their directory removes them.
 
 ## Commands
 
-Coreutils, grep/egrep/fgrep, sed, awk, gzip/gunzip/zcat, make,
+Coreutils, grep/egrep/fgrep, sed, awk, make, tar, gzip/gunzip/zcat,
+xz/unxz/xzcat/lzma, bzip2/bunzip2/bzcat, zstd/unzstd/zstdcat, patch, m4,
 pkg-config and organic are built in. They run inside the shell, which is
 much faster than starting processes, so prefer them in loops. Two ways to
 inspect what exists:
@@ -81,8 +122,21 @@ inspect what exists:
 Everything else comes from `PATH` as usual: python, git, cmake, ninja,
 node, cargo. `.bat`, `.cmd` and `.ps1` files run directly.
 
+`perl` is used if it is installed. If not, its first use gets perl from
+conda-forge into organic's global environment, with one line on stderr
+(`QPSH_AUTO_ENV=0` disables this); `qpsh --install` links a `perl.exe`
+stand-in, so configure scripts that look for perl find it. Perl's
+`system()`, backticks and pipes run in qpsh when the command has a
+redirection or a pipe (`PERL5SHELL`); without one, Windows perl splits
+the command at spaces itself.
+
 Inside qpsh, `find`, `sort` and `timeout` are the POSIX versions, not
 Windows' own. `link` is MSVC's linker once Visual Studio is loaded.
+
+`doas COMMAND` runs a command as administrator: a Windows consent prompt
+opens on the user's screen and the command waits for the answer. Ask the
+user before you use it. `doas -n COMMAND` fails instead of asking (status
+1) unless the shell is elevated already.
 
 ## Compilers: just run them
 
@@ -94,20 +148,32 @@ time one of them is needed, and prints one line to stderr:
 qpsh: loaded the MSVC x64 environment for 'cl' (set QPSH_AUTO_ENV=0 to disable)
 ```
 
-This works in make recipes, for `command -v cl`, and for wrappers such as
-`ccache cl`. Never run `vcvarsall.bat` or set `INCLUDE`/`LIB` by hand. To
-load explicitly, use `vsenv` (MSVC, x64 by default) or `oneapi`.
+The same goes for clang, flang and nvcc, which need MSVC's libraries, and
+for Intel's compilers (oneAPI). This works in make recipes, for `command
+-v cl`, and for wrappers such as `ccache cl`. Never run `vcvarsall.bat` or
+set `INCLUDE`/`LIB` by hand. To load explicitly, use `vsenv` (MSVC, x64 by
+default) or `oneapi`.
 
 ## Libraries: organic
 
 Run organic from the project root:
 
 ```sh
+organic scan                        # what the project's build files ask for
 organic search png                  # what exists (conda-forge, and vcpkg if installed)
 organic add zlib libpng "openssl>=3"
 organic                             # which library prefixes are active here
 pkg-config --cflags --libs libpng zlib
 ```
+
+* `organic scan [DIR]` reads the build files (CMakeLists.txt and
+  `*.cmake`, meson.build, configure.ac, a hand-written configure, and
+  makefiles when there is no other build system) without running them.
+  It lists each library with whether it is required or behind an option
+  (`[--enable-libx264]`, `[-Dglib=enabled]`, `[WITH_OPUS]`), whether it
+  is already here, and the package `organic add` would install. `organic
+  scan --add` installs the missing required ones. Unix-only libraries
+  (ALSA, X11...) and programs the build looks for are listed apart.
 
 * `organic add` writes `organic.toml` and `organic.lock`; commit both.
   Packages go into `.organic/env`, which ignores itself in git. `organic
@@ -125,9 +191,28 @@ pkg-config --cflags --libs libpng zlib
   qpsh -c "organic env --cmd" > "%TEMP%\oenv.bat" && call "%TEMP%\oenv.bat"
   ```
 
-* In a project with `vcpkg.json`, `organic add` uses vcpkg, which builds
-  from source and takes longer. In a project with `pixi.toml`, it uses
-  pixi.
+* Libraries follow the compiler. organic looks at `ORGANIC_TOOLCHAIN`,
+  then `CC`, `CXX` and `FC`, then `organic.toml` (`organic toolchain gnu` sets
+  it for the project: `msvc`, `gnu`, `llvm-mingw` or `zig`), and otherwise
+  takes MSVC if Visual Studio is installed. C libraries are the same for
+  all. C++ libraries for gcc, llvm-mingw and zig are **built from source**
+  by vcpkg with that compiler: seconds for small ones, an hour or more for
+  Qt, OpenCV or Boost. `organic` lists what isn't built yet, `organic
+  sync` builds it.
+* No gcc? `organic add gcc gxx` installs one in the project (`gfortran`
+  for Fortran), with binutils (`ar`, `windres`, `strip`).
+* pkg-config also finds conda packages that ship no `.pc` file (lame,
+  zimg, bzip2, snappy), and writes paths that contain spaces as short
+  names (`C:/PROGRA~1`), so `$(pkg-config --libs x)` needs no quoting.
+* A library conda-forge doesn't have (fdk-aac, for example) goes in
+  the `[vcpkg]` section of `organic.toml`, if vcpkg is installed (Visual
+  Studio's copy counts). vcpkg builds it from source into
+  `.organic/vcpkg`, and the result is part of the project's environment
+  like the rest. `organic add --vcpkg NAME` chooses vcpkg on purpose.
+  The vcpkg baseline is recorded in `organic.lock`, so `organic sync`
+  builds the same versions; `organic update` moves to vcpkg's newest.
+* In a project with `vcpkg.json`, `organic add` uses vcpkg alone. In a
+  project with `pixi.toml`, it uses pixi.
 * Tools go global: `organic add -g ninja nasm`.
 * Python packages are refused: use pip or uv.
 * organic adds the `-devel` package by itself when a library ships its
@@ -142,18 +227,46 @@ pkg-config --cflags --libs libpng zlib
 * A failed recipe with a missing tool prints a hint naming installed
   alternatives. `QMAKE_HINTS=0` keeps the output to exactly what GNU make
   prints.
+* `QMAKE_ISOLATE=1` runs recipes in qpsh worker processes (one per job,
+  reused), so a crash fails only that recipe (`Error 139`) and the other
+  jobs finish. Builds take 1-3% longer (x264, curl's CMake makefiles,
+  FFmpeg); it is off by default.
 * CMake works with `-G "Unix Makefiles"`, which uses qpsh's make, or with
-  `-G Ninja`.
-* Autotools-style `./configure` scripts run in qpsh. FFmpeg's configure
-  and build both work; see `examples/build-ffmpeg.sh` in the qpsh
-  repository.
+  `-G Ninja`. Running `cmake`, `meson` or `ninja` loads the environment of
+  the compiler in `CC`: MSVC's, Intel's, or none for gcc. With neither `CC`
+  nor `CXX` set, CMake gets `cl` when the project's libraries are for MSVC,
+  even if a gcc is on `PATH`; for another compiler set `CC` and `CXX`.
+* Autotools-style `./configure` scripts run in qpsh. `uname -s` reports
+  `MINGW64_NT-…` (as Git Bash does), and the build triple is
+  `x86_64-w64-mingw32`, as in MSYS2. qpsh sets it through `CONFIG_SITE`,
+  unless you have a `CONFIG_SITE` of your own. FFmpeg's configure and build both
+  work; see `examples/build-ffmpeg.sh` in the qpsh repository.
 
 ## Differences from bash on Linux
 
-* There is no `fork`. Subshells are copies inside the same process, so
-  `$$` and `$BASHPID` don't change in them. `&`, `wait`, `jobs` and `kill`
-  work normally; a killed job ends with status 143.
-* Files have no Unix permissions. `chmod` succeeds and does nothing, and
+* There is no `fork`. Subshells are copies inside the same process; as in
+  bash, `$$` stays the same in them and `$BASHPID` changes. `&`, `wait`,
+  `jobs` and `kill` work normally (also `kill $$` from a watchdog
+  subshell); a killed job ends with status 143.
+* File names may contain `:` and `*?"<>|` (stored as private-use
+  characters, as Cygwin/MSYS2 do); native programs see those characters.
+* One process also means one crash could end everything, so qpsh contains
+  what it can: runaway recursion (a script sourcing itself, `eval` loops)
+  stops with `maximum nesting level exceeded`, functions stop at
+  `FUNCNEST` (default 4000), and an internal error in a pipeline stage,
+  background job, make recipe or interactive command fails only that
+  command (status 70). A real crash (an access violation) ends the qpsh
+  process with a message saying so; for make, `QMAKE_ISOLATE=1` contains
+  even that (see above).
+* File modes: a file without a stored mode is shown as directories 755,
+  files 644, read-only files without w, and `.exe`/`.bat`/`#!` scripts
+  with x. `chmod` stores a mode the way WSL does (the extended attribute
+  `$LXMOD`), only when it differs from that, and sets the Windows
+  read-only attribute from the owner's w bit. `ls -l`, `stat`, `test`,
+  `find -perm`, `cp`, `install`, `mkdir -m` and `tar` use stored modes,
+  and a file whose stored mode has no x bit can't be run (`Permission
+  denied`), as on Unix. Volumes without extended attributes (FAT, exFAT)
+  keep only the read-only attribute. Owners (`chown`) are not stored.
   `test -x foo` also accepts `foo.exe`.
 * Symlinks are rare on Windows; packages and tools don't rely on them.
 * Command lines over 32 KB are passed through response files

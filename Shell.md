@@ -32,7 +32,8 @@ with bash 5.2:
   99.7%).
 * bats-core 1.14.0's own tests: 468 of 482 pass (bash: 469).
 * Release configure scripts (expat, m4, make, pcre2, sed, xz) with MinGW
-  gcc: the same `config.h` as under MSYS2's bash, 4–8 times faster.
+  gcc: the same `config.h` as under MSYS2's bash (one line differs in m4's
+  and make's), 4–8 times faster.
 
 Most of the remaining differences are interactive features (history
 expansion, `fc`, `bind`, prompt escapes), `cd`/`pwd` showing `C:/...`,

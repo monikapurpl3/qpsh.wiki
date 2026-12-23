@@ -3,20 +3,27 @@ make 4.4.1, gawk 5.x) with identical output.
 
 ## A real project: FFmpeg 9.1
 
-`examples/build-ffmpeg.sh` builds FFmpeg 9.1 from a clean checkout with
-qpsh alone. organic installs nasm, zlib, dav1d, opus, lame, x264 and webp
-from conda-forge (17 packages in under a second); qpsh's own `configure`
-shell, make and pkg-config do the rest. There is no MSYS2 and no manual
-setup: the Visual Studio environment loads by itself.
+The same source, options (`--disable-doc --disable-autodetect
+--enable-gpl`) and compilers, each time from a clean environment, on 32
+threads. In seconds:
 
-| | MSVC (`cl`) | clang (`clang-cl` + `lld-link`) |
-|---|---|---|
-| `configure` | 41 s | 42 s |
-| `make -j32` | 93 s | 124 s |
-| `make install` | 18 s | 20 s |
+| | MSVC (`cl`) | | clang (`clang-cl`) | | gcc | |
+|---|---|---|---|---|---|---|
+| | **qpsh** | MSYS2 | **qpsh** | MSYS2 | **qpsh** | MSYS2 |
+| `configure` | **30** | 107 | **33** | 113 | **61** | 126 |
+| `make -j32` | **78** | 121 | **100** | 128 | **155** | 185 |
+| `make`, nothing to do | **0.8** | 2.9 | **1.0** | 3.3 | **0.4** | 2.6 |
+| `make install` | **1.8** | 8.4 | **2.3** | 8.2 | **1.4** | 7.2 |
 
-The resulting `ffmpeg.exe` encodes H.264 (x264), MP3 (lame), Opus and
-WebP, and both builds produce identical output files.
+Both environments give the same `config.h` apart from folder names, and
+all six `ffmpeg.exe` encode video. Most of the time in `make -j32` is the
+compiler's own.
+
+[`examples/build-ffmpeg.sh`](https://github.com/monikapurpl3/qpsh/blob/main/examples/build-ffmpeg.sh)
+builds a fuller FFmpeg with qpsh alone: organic gets nasm and about 20
+libraries (x264, x265, SVT-AV1, dav1d, opus, lame, freetype and more). There
+is no MSYS2 and no manual setup: the Visual Studio environment loads by
+itself.
 
 ## Shell
 

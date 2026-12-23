@@ -40,7 +40,37 @@ and more.
 
 `test`/`[`, `printf`, `echo`, `expr`, `seq`, `date`, `sleep`, `env`,
 `which`, `uname`, `whoami`, `hostname`, `id`, `nproc`, `yes`, `true`,
-`false`, `timeout`, `cygpath`.
+`false`, `timeout`, `doas`, `cygpath`.
+
+`timeout` works as GNU's: `-s` picks the signal, and `-k` sends KILL when
+the command ignores it.
+
+## `doas`: run as administrator
+
+`doas COMMAND [ARG...]` runs one command as administrator, after OpenBSD's
+tool of that name. Windows asks for your consent; "Show more details" in
+that window shows the exact command.
+
+```sh
+doas net stop spooler
+grep -v '^#' new-hosts | doas tee -a C:/Windows/System32/drivers/etc/hosts > /dev/null
+doas -s                    # an administrator's shell, until you exit
+```
+
+It behaves like any other command: it works in the same terminal and
+directory, in pipes, redirections and `$(...)`. You get its exit status, and
+Ctrl-C, `kill` and `timeout` reach it. Good to know:
+
+* The command gets the administrator's own environment, as with OpenBSD's
+  doas. Pass a variable with `doas env NAME=value COMMAND`.
+* A redirection belongs to your shell, not to doas: `doas echo x > file`
+  writes the file as you. Use `doas tee file`, as above.
+* Shell functions and aliases aren't known there; `doas sh -c '...'` runs a
+  piece of script.
+* Network drives you mapped usually aren't there for administrators.
+* `-n` fails instead of asking. In a shell that is elevated already, nothing
+  is asked. `-u root` is accepted; other users aren't supported, and there
+  is no `doas.conf`: Windows decides who may.
 
 ## Libraries
 

@@ -1,7 +1,9 @@
 ## Building
 
-qpsh is written in Rust with no third-party crates. It needs a Rust
-nightly toolchain for the MSVC target:
+qpsh is written in Rust with no third-party crates. It needs
+[Rust](https://rustup.rs) for the MSVC target and Visual Studio's C++ tools
+(or its Build Tools). There are no ready-made binaries, because qpsh is
+optimized for the processor it's built on:
 
 ```powershell
 git clone https://github.com/monikapurpl3/qpsh
@@ -12,6 +14,23 @@ cargo build --release -p qpsh
 The repository's `.cargo/config.toml` builds for the CPU you compile on
 (`target-cpu=native`) with the C runtime linked statically. Remove that
 line to build a binary for other machines.
+
+### With profile-guided optimization
+
+`bench/pgo.sh` builds qpsh with counters, runs a few seconds of typical work
+with it (configure-style scripts, make, every text tool, archives), and
+builds it again with what was counted, so the compiler knows which code
+matters:
+
+```powershell
+.\target\release\qpsh.exe bench/pgo.sh
+.\target\pgo\release\qpsh.exe --install
+```
+
+This takes a few minutes and gets `llvm-tools` through rustup if they
+are missing. Compared with an ordinary build, over 220 commands and shell
+operations, it is 5 to 6% faster on average, up to 30% for sed, awk and gunzip,
+and the program is 9% smaller. [Development](Development) has more about it.
 
 ## Installing
 
