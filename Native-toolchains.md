@@ -17,6 +17,9 @@ qpsh loads a toolchain's environment the moment it is needed:
   neither `CC` nor `CXX` is set and the project's libraries are for MSVC,
   CMake is told to use `cl`; by itself it would take the first gcc on
   `PATH`, which can't link them.
+* **cargo and rustc** find MSVC without help. In a project with organic
+  libraries they get its environment anyway, so that C code in crates finds
+  both.
 
 The environment is also loaded:
 
