@@ -1,19 +1,41 @@
-**qpsh** is a native POSIX environment for Windows: a fast `sh`/`bash`
-compatible shell, GNU-compatible `make`, coreutils, grep, sed and awk in one
-executable, plus **organic** for getting libraries. It needs no Cygwin or
-MSYS runtime and works with the tools you already have: MSVC, clang, Intel
-oneAPI, CMake, Ninja, Python and Git.
+**qpsh** is a native POSIX environment for Windows in one program, with no
+Cygwin or MSYS runtime underneath. It works with the tools you already have:
+Visual Studio, clang, gcc, Intel oneAPI, CMake, Ninja, Python and Git.
 
-## Pages
+New here? Start with [[Installing]].
 
-* [[Installing]]: build, install, Windows Terminal profile
-* [[Shell]]: what the shell supports, interactive use, paths, scripts
-* [[Native toolchains]]: MSVC and oneAPI without the setup ritual
-* [[Make]]: GNU make compatibility, Windows adaptations, progress and hints
-* [[organic]]: libraries from conda-forge and vcpkg, and pkg-config
-* [[Applets]]: the built-in commands
-* [[Environment variables]]
+## What you get
+
+* **A shell for real scripts**: POSIX sh plus the bash features scripts use
+  (arrays, `[[ ]]`, `local`, process substitution…), with a comfortable line
+  editor, history search and Tab completion. → [[Shell]]
+* **make that works with Windows**: compatible with GNU make 4.4, one job limit
+  for all sub-makes, `[n/total]` progress on a terminal, and useful hints when a
+  tool or file is missing. → [[Make]]
+* **The tools scripts expect**: coreutils, `grep`, `sed`, `awk`, `find`,
+  `diff`, `patch`, `m4` (autoconf runs on it), `tar`, `gzip`, `xz`, `bzip2`,
+  `zstd`, and everyday ones such as `less` and `watch`. `perl` comes from
+  conda-forge the first time a script needs it and you have none.
+  → [[Applets]]
+* **No toolchain setup**: run `cl`, `link` or clang and qpsh loads the
+  Visual Studio environment by itself; the same goes for Intel oneAPI. gcc,
+  llvm-mingw and zig work too, and `organic add gcc gxx` installs gcc.
+  → [[Native toolchains]]
+* **Libraries without hunting**: `organic scan` reads a project's build files
+  and says which libraries it needs; `organic add zlib` installs prebuilt ones
+  from conda-forge, and has vcpkg build what conda-forge lacks. Compilers,
+  CMake, `./configure` and `pkg-config` find them as soon as you `cd` into the
+  project. → [[organic]]
+* **Windows text and paths handled**: UTF-8 throughout, accented and CJK file
+  names, paths over 260 characters. → [[Text and paths]]
+
+## Good to know
+
+* [[Compatibility]]: how closely it follows bash, GNU make and the GNU tools
+* [[Security]]: what is trusted, what is checked, what it writes to your PC
+* [[Stability and limits]]: what happens when something crashes
 * [[Benchmarks]]: numbers against MSYS2
+* [[Environment variables]]: all settings in one table
 * [[Development]]: code layout, design, tests
 * [[For AI agents]]: how coding agents should drive qpsh
 
@@ -33,3 +55,10 @@ doesn't fork:
   number of shells (pipeline stages, make jobs) run in one process.
 * `make` recipes written for `/bin/sh` run in the embedded interpreter, with
   no shell process per recipe line.
+
+## A real-world check
+
+[`examples/build-ffmpeg.sh`](https://github.com/monikapurpl3/qpsh/blob/main/examples/build-ffmpeg.sh)
+builds FFmpeg 9.1 with MSVC, clang or gcc from a clean checkout in a few
+minutes. It gets about 20 libraries (x264, x265, SVT-AV1, dav1d, opus, lame and
+more) from organic and needs no setup.

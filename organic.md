@@ -1,7 +1,8 @@
 organic gets libraries for your project. It installs native, MSVC-compatible
 libraries from **conda-forge** (prebuilt) or **vcpkg** (built with your
 compiler). It also makes them visible to compilers, `./configure`, CMake,
-meson and make without any flags.
+meson and make without any flags. What it checks and whom it trusts is
+described in [[Security]].
 
 ## Quick start
 
@@ -267,9 +268,10 @@ Everything is native code, with no conda, Python or other downloads:
   revalidated with ETags.
 * **Downloads:** over WinHTTP (system proxy and TLS), several in parallel.
   Each package is checked against its SHA-256 and unpacked once into
-  `%LOCALAPPDATA%\organic\pkgs`, by organic's own zstd, bzip2, zip and tar
-  readers.
-* **Linking:** files are hardlinked into environments, or copied when the
+  `%LOCALAPPDATA%\organic\pkgs`. One without a SHA-256 in the index is
+  refused.
+* **Linking:** files are hardlinked into environments (so editing one there
+  changes the cached copy too; `organic clean` empties the cache), or copied when the
   environment is on another drive or the file needs its build prefix
   replaced.
 * **Solving:** a backtracking solver with conflict-directed backjumping.

@@ -1,0 +1,90 @@
+What qpsh trusts, what it checks, and what it does to your PC.
+
+## qpsh itself
+
+You build it from source, so there is no binary to trust. It has no
+third-party Rust packages; the only foreign code is the C source of two
+compression libraries, kept in the repository: liblzma 5.8.2 (not one of the
+backdoored releases 5.6.0 and 5.6.1) and zstd 1.5.7. The build runs none of
+their scripts.
+
+qpsh has no telemetry and no automatic updates. It goes online only for
+**organic**, when you ask for packages, and to fetch `perl` once when a script
+needs it and you have none (`QPSH_AUTO_ENV=0` prevents that).
+
+It installs no service and changes no registry settings. It writes to:
+
+| place | what |
+|---|---|
+| `%USERPROFILE%\.qpsh\bin` | the commands, after `--install` |
+| `~/.qpsh_history` | the commands you typed in interactive shells |
+| `%LOCALAPPDATA%\qpsh` | remembered compiler environments, `config.site` |
+| `%LOCALAPPDATA%\organic` | package index and downloads, the global environment |
+| `.organic` in a project | the project's libraries |
+
+Deleting these removes qpsh completely (and the `PATH` entry you added).
+
+## Libraries from conda-forge
+
+Packages come from `conda.anaconda.org` over HTTPS, with Windows' own
+certificate checks. The index holds a SHA-256 for every part of itself and
+for every package:
+
+* A download that doesn't match its SHA-256 is refused, and so is a package
+  for which the index has none.
+* A package can't write outside its own folder.
+* The scripts some conda packages bring (post-link scripts) are never run.
+* `organic.lock` records the exact file and SHA-256 of every package. With
+  it, `organic sync` installs the same bytes on every PC, or fails. Commit it.
+
+**What this doesn't cover:** packages aren't *signed*. The hashes prove that
+you got what the server has, not who made it. You trust conda-forge and
+Anaconda's servers, as with conda, mamba and pixi. The first `organic add`
+decides what goes into the lock file; after that, a changed package on the
+server is noticed.
+
+A channel of your own (`channel = "https://…"` in `organic.toml`) is trusted in
+the same way. For one with plain `http://`, organic warns: anyone between you and
+the server could change both the packages and their hashes.
+
+## Libraries from vcpkg
+
+vcpkg downloads sources and builds them on your PC, which runs the build
+scripts of those projects. vcpkg checks each source archive against the
+hash in its registry. `organic.lock` records which state of the registry was
+used. If you have no vcpkg, organic gets Microsoft's own from
+`github.com/microsoft/vcpkg-tool` and says so.
+
+## Projects you don't trust
+
+Running a stranger's `./configure`, makefile or script gives it all your
+rights, in qpsh as in any other shell. Reading is safe: `organic scan` only
+reads build files, and the prompt reads the git branch without running git.
+
+**Entering a folder can matter too.** When you `cd` into a project, qpsh puts
+the project's library folders in front of `PATH` (see
+[[organic]]). If a downloaded project brings a ready-made `.organic`,
+`.pixi` or `vcpkg_installed` folder, the programs in it come before yours: a
+`git.exe` in there would run when you type `git`. The built-in commands
+(`ls`, `make`, `grep`…) aren't replaced that way. An interactive shell says
+`organic: using …` when it happens. For a project you don't trust:
+
+```sh
+ORGANIC_AUTO=0          # in this shell; or set it for good in ~/.qpshrc
+cd suspicious-project
+```
+
+qpsh never runs programs from the current folder unless you write `./name`,
+unlike `cmd`.
+
+## Administrator rights
+
+`doas` asks through Windows' own consent window and gives administrator rights
+to one command; [[Applets]] describes it. Nothing else in qpsh asks for them.
+How it passes the command on safely is described in [[Development]].
+
+## Reporting a problem
+
+Please open an [issue](https://github.com/monikapurpl3/qpsh/issues). For
+something others could abuse, use GitHub's private "Report a vulnerability" if
+the repository offers it, or leave the details out of the issue.

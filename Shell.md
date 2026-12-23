@@ -19,35 +19,18 @@ POSIX `sh`, plus the bash features that scripts actually use:
 Invoked as `sh` it is still the same shell. `--posix` (or `set -o posix`)
 selects POSIX mode.
 
-## Conformance
-
-The shell is tested against the [Oils spec
-tests](https://github.com/oils-for-unix/oils/tree/master/spec), bash's own
-test suite, bats-core's test suite and real configure scripts, compared
-with bash 5.2:
-
-* Oils spec tests: the same output and exit status as bash in 83.8% of
-  2,429 cases.
-* bash 5.2's `tests/run-*`: 77.3% of the expected lines (bash itself:
-  99.7%).
-* bats-core 1.14.0's own tests: 468 of 482 pass (bash: 469).
-* Release configure scripts (expat, m4, make, pcre2, sed, xz) with MinGW
-  gcc: the same `config.h` as under MSYS2's bash (one line differs in m4's
-  and make's), 4–8 times faster.
-
-Most of the remaining differences are interactive features (history
-expansion, `fc`, `bind`, prompt escapes), `cd`/`pwd` showing `C:/...`,
-signal details, and NUL bytes in strings. The scripts that run these
-suites, how to reproduce the numbers, and the full list are in
-[conformance/](https://github.com/monikapurpl3/qpsh/tree/main/conformance).
+The shell is tested against bash 5.2 with several large test suites and real
+configure scripts; [[Compatibility]] has the results.
 
 ## Interactive use
 
 * An Emacs-style line editor: word movement, kill and yank, Alt-. for the
   last argument.
 * History: Up/Down search by prefix, and Ctrl-R searches incrementally.
+  `!!`, `!$`, `!make` and `^old^new` expand as in bash; `fc` and `history`
+  list, edit and repeat commands.
 * Tab completion for commands, files, directories (after `cd`) and
-  variables.
+  variables. `complete`, `compgen` and `compopt` define your own, as in bash.
 * The default prompt shows `user@host`, the directory and the git branch
   (`\G` in `PS1`). `PROMPT_COMMAND` is supported.
 * `QPSH_LAST_MS` holds how long the last command took.
@@ -83,7 +66,9 @@ suites, how to reproduce the numbers, and the full list are in
   `PATH`.
 * `.bat`/`.cmd` files run through cmd with correct quoting; `.ps1` files
   through PowerShell.
-* Command lines over 32 KB are passed in a response file automatically.
+* Windows limits command lines to 32 KB. For compilers, linkers and `ar`
+  qpsh writes longer ones to a response file by itself; other programs give
+  `Argument list too long`, as in bash, and `xargs` splits the list.
 * `type` shows how a name resolves; `QPSH_NATIVE="find sort"` makes the
   listed applet names use the program on `PATH` instead.
 * A directory a script puts in front of `PATH` comes before the built-in

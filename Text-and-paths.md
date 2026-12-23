@@ -100,6 +100,8 @@ private-use character U+F000 plus the character (`:` is U+F03A).
   round.
 * Native programs see the stored name: `cmd /c dir` shows `a` + U+F03A +
   `b`.
+* A dot or a space at the very end of a name is dropped by Windows: `x.` is
+  the file `x`.
 * `a:b` is always a file name. Windows' drive-relative form ("`b` in the
   current directory of drive A:") isn't used; `D:` alone still means that
   drive.

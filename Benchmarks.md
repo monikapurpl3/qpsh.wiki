@@ -25,57 +25,48 @@ libraries (x264, x265, SVT-AV1, dav1d, opus, lame, freetype and more). There
 is no MSYS2 and no manual setup: the Visual Studio environment loads by
 itself.
 
-## Shell
+## Part by part
 
-| workload | qpsh | MSYS2 bash |
-|---|---|---|
-| 2000 × `x=$(echo hi)` | 0.07 s | 47.6 s |
-| 500 × `echo … \| { read …; }` | 0.30 s | 31.9 s |
-| 100k shell function calls | 1.08 s | 5.2 s |
-| 300k-iteration arithmetic loop | 0.83 s | 1.59 s |
-| 300 native process spawns | 4.8 s | 14.0 s |
+236 commands and shell operations, on the same input in both, measured on
+23 December 2026 on a laptop with a Core i9-13900HX, 32 GB RAM and an NVMe SSD, with
+Microsoft Defender on. MSYS2 is a current one (bash 5.3, coreutils 9.0, GNU make
+4.4.1, gawk 5.4). "Typical" is the geometric mean:
 
-## make
+| part | measured | qpsh is faster, typically | least | most |
+|---|---:|---:|---:|---:|
+| starting a shell or a Windows program | 2 | **2.0×** | 1.9× | 2.2× |
+| shell language: loops, functions, `$(…)`, pipes… | 41 | **8.3×** | 1.06× | 4199× |
+| reading and cutting text: `cat`, `cut`, `wc`, `tr`… | 35 | **11×** | 1.3× | 450× |
+| `sort`, `uniq`, `diff`, `cmp`… | 10 | **6.4×** | 2.0× | 29× |
+| `grep`, `sed`, `awk`, `m4` | 18 | **5.4×** | 2.3× | 19× |
+| checksums and encodings | 11 | **3.0×** | 1.4× | 9.1× |
+| files and folders: `ls`, `find`, `cp`, `rm`… | 19 | **6.1×** | 1.2× | 101× |
+| archives and compression | 15 | **1.7×** | 0.74× | 9.2× |
+| `make` | 2 | **32×** | 4.0× | 250× |
+| one command on a small file, as scripts do | 83 | **452×** | 1.2× | 5493× |
 
-| workload | qpsh make | MSYS2 make |
-|---|---|---|
-| CMake "Unix Makefiles" project, 48 C files, `-j32` | 1.30 s | 4.70 s |
-| same, no-op rebuild | 0.70 s | 1.20 s |
-| same, one file touched | 0.73 s | 1.86 s |
-| recursive make, 4 sub-makes × 40 jobs of 0.2 s, `-j32` | 1.15 s | 6.51 s |
-| 5000-target makefile, no-op | 0.27 s | 1.08 s |
+Some of them:
 
-In the recursive build the jobserver held exactly 32 concurrent jobs. The
-ideal time for that workload is 1.0 s.
+| | MSYS2 | qpsh |
+|---|---:|---:|
+| 300 × `x=$(echo hi)` | 3.18 s | 0.8 ms |
+| 200 × `echo x \| cat` | 8.38 s | 27 ms |
+| 100,000 function calls | 659 ms | 118 ms |
+| `while read` over a file | 3.95 s | 251 ms |
+| 20,000 × `cd s/d; cd ../..` | 12.0 s | 1.23 s |
+| 5,000 targets, nothing to do | 989 ms | 100 ms |
+| archive with 3,000 members, nothing to do | 11.9 s | 91 ms |
 
-## awk
+What costs MSYS2 most is starting a program: it copies the whole shell process
+first. In qpsh the commands are part of the shell.
 
-On a 100 MB file of 3.2M lines and 5 columns:
+**Slower than MSYS2:** unpacking an archive (`tar x`: 0.74×, `tar xJ`: 0.82×).
+Defender scans the files as qpsh writes them; those written by MSYS2's tar it
+scans later, when they are first read. Unpacking and reading them together is 9 times
+faster in qpsh. `xz` and `lzma` use the same library in both and tie.
 
-| program | qpsh awk | gawk (MSYS2) |
-|---|---|---|
-| `{s+=$3} END{print s}` | 0.4–0.6 s | 1.7 s |
-| `-F, '{print $2}'` | 0.40 s | 1.55 s |
-| `/foo/ {n++}` | 0.27–0.37 s | 4.0 s |
-| word frequency (16M words) | 3.5–4.0 s | 13.1 s |
+A build with profile-guided optimization (see [[Installing]]) is another 5 to
+6% faster on average.
 
-## gzip
-
-Same machine (32 threads); best of five runs, including process start.
-
-| | qpsh gzip | qpsh `gzip -p 1` | GNU gzip 1.14 |
-|---|---|---|---|
-| 20 MB text, `-9` | 0.20 s | 2.64 s | 2.76 s |
-| 20 MB text, `-6` | 0.12 s | 0.90 s | 0.95 s |
-| 6.7 MB binary, `-9` | 0.19 s | 1.16 s | 1.25 s |
-| 6.7 MB binary, `-1` | 0.13 s | 0.22 s | 0.30 s |
-| decompress 20 MB text | 0.14 s | | 0.15 s |
-| decompress 6.7 MB binary | 0.10 s | | 0.12 s |
-
-Compressed sizes are within ±0.12% of GNU's.
-
-## Decoders in organic
-
-These are zstd and bzip2 decoders written from scratch for conda packages.
-Decompressing a 6 MB zstd file takes 0.10 s through qpsh, including
-process start, against 0.31 s for the reference `zstd` from MSYS2.
+`bench/commands.py` in the repository measures all of this on your own PC, if you have
+MSYS2.

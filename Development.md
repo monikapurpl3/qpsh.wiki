@@ -3,9 +3,9 @@
 | crate | contents |
 |---|---|
 | `crates/qpsh` | the shell: parser, expansion, executor, builtins, Win32 layer, line editor, make host, installer |
-| `crates/qcore` | the applet API shared by all crates (`Ctx`, `Host`), path helpers, glob, DEFLATE and CRC-32 |
+| `crates/qcore` | the applet API shared by all crates (`Ctx`, `Host`), path helpers, glob, DEFLATE, CRC-32, SHA-256 |
 | `crates/qmake` | GNU-compatible make |
-| `crates/qutils` | coreutils applets, gzip |
+| `crates/qutils` | coreutils applets, gzip, everyday tools (`less`, `file`, `tree`, `iconv`…) |
 | `crates/qtext` | grep and sed |
 | `crates/qregex` | POSIX BRE/ERE engine (lazy DFA + Pike VM, SIMD prefilters) |
 | `crates/qawk` | awk |
@@ -36,7 +36,10 @@ sources, in `crates/qarchive/vendor`.
   threads through the `MakeHost` trait. qpsh implements that trait by
   running recipe lines in a fresh interpreter, or by spawning
   `cmd`/`pwsh` when `SHELL` asks for it.
-
+* **Crashes** are contained where they can be: every pipeline stage, job,
+  recipe and interactive command catches internal errors, and the parser,
+  the interpreter and make check the stack that is left before going
+  deeper. `crates/qpsh/tests/isolation.rs` causes such crashes on purpose.
 * **doas** starts qpsh again through Windows' consent prompt, with
   everything it needs on the command line: the caller's process number,
   the numbers of its handles, the directory and the command. That qpsh
@@ -49,7 +52,7 @@ sources, in `crates/qarchive/vendor`.
 
 ```powershell
 cargo test --workspace                    # unit tests of every crate
-cargo test -p qpsh --test make            # 88 make cases recorded from GNU make 4.4.1
+cargo test -p qpsh --test make            # 92 make cases recorded from GNU make 4.4.1
 cargo test -p qpsh --test organic         # pkg-config vs pkgconf, prefix activation
 ```
 

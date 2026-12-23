@@ -1,8 +1,9 @@
 Applets are commands built into qpsh. They run in-process: no process
-start, and they share the shell's working directory and environment. `help`
-lists them all.
+start, and they share the shell's working directory and environment. That
+makes them fast: a small `cat` or `sed` in a loop costs next to nothing (see
+[[Benchmarks]]). `help` lists them all, `type NAME` says what a name is.
 
-## Text
+## Searching and editing
 
 * `grep`, `egrep`, `fgrep`: POSIX BRE/ERE with a lazy-DFA engine and SIMD
   literal search, multi-GB/s on large files.
@@ -14,33 +15,53 @@ lists them all.
   * `PROCINFO["sorted_in"]`, `BEGINFILE`/`ENDFILE`, `IGNORECASE`, regex `RS`
   * output pipes and `getline` from commands
 
-## Compression
+## Archives and compression
 
-* `gzip`, `gunzip`, `zcat`: GNU gzip compatible. That covers the options
-  (`-c -d -k -l -t -v -N -r -S -1…-9`), suffix rules, concatenated
-  members, messages and exit codes. The output stays within about 0.1% of
-  GNU gzip's size, and both read each other's files. The DEFLATE code is
-  qpsh's own.
-* Large inputs compress on all cores, the way pigz does: 128 KiB chunks,
-  each primed with the 32 KiB before it, joined into one ordinary gzip
+`tar`, `gzip`, `xz` (also `lzma`), `bzip2` and `zstd`, with their `un…` and `…cat`
+forms.
+
+* `tar` reads and writes all of these formats by itself (`tar xf x.tar.zst`).
+* `xz` and `zstd` are the original libraries, built into qpsh.
+* `gzip` is compatible with GNU gzip: options, suffix rules, concatenated members,
+  messages and exit codes. Its output stays within about 0.1% of GNU gzip's
+  size, and both read each other's files.
+* `gzip` compresses large inputs on all cores, the way pigz does: 128 KiB
+  chunks, each primed with the 32 KiB before it, joined into one ordinary gzip
   stream. The bytes are the same whatever the thread count; `-p N` limits
-  the threads. Even on one core it is faster than GNU gzip (see
-  [[Benchmarks]]).
+  the threads.
 
-## Files and text processing
+## Files
 
-`ls`, `cat`, `cp`, `mv`, `rm`, `mkdir`, `rmdir`, `ln`, `touch`, `find`,
-`xargs`, `sort`, `uniq`, `cut`, `tr`, `head`, `tail`, `wc`, `tee`,
-`paste`, `join`, `comm`, `fold`, `fmt`, `nl`, `od`, `diff`, `cmp`,
-`md5sum`, `sha1sum`, `sha256sum`, `sha512sum`, `base64`, `stat`, `du`,
-`df`, `realpath`, `readlink`, `basename`, `dirname`, `mktemp`, `install`,
-and more.
+`ls` (`dir`, `vdir`), `cp`, `mv`, `rm`, `ln`, `link`, `unlink`, `mkdir`, `rmdir`,
+`install`, `touch`, `truncate`, `chmod`, `chown`, `chgrp`, `stat`, `du`, `df`, `find`,
+`tree`, `file`, `mktemp`, `realpath`, `readlink`, `basename`, `dirname`, `sync`
 
-## Shell utilities
+`chmod` stores Unix modes as WSL does, and `ls -l`, `test -x`, `cp` and `tar` use
+them. `chown` and `chgrp` accept everything and change nothing.
 
-`test`/`[`, `printf`, `echo`, `expr`, `seq`, `date`, `sleep`, `env`,
-`which`, `uname`, `whoami`, `hostname`, `id`, `nproc`, `yes`, `true`,
-`false`, `timeout`, `doas`, `cygpath`.
+## Working with text
+
+* show: `cat`, `tac`, `head`, `tail`, `less` (`more`), `nl`, `od`, `hexdump`, `xxd`,
+  `strings`
+* cut and join: `cut`, `paste`, `join`, `split`, `csplit`, `column`, `fold`, `fmt`,
+  `expand`, `unexpand`, `tr`, `rev`
+* sort and compare: `sort`, `uniq`, `comm`, `tsort`, `shuf`, `diff`, `cmp`, `wc`
+* convert: `iconv`, `dos2unix`, `unix2dos`, `numfmt`, `base64`, `base32`
+* checksums: `cksum`, `md5sum`, `sha1sum`, `sha224sum`, `sha256sum`, `sha384sum`,
+  `sha512sum`, `b2sum`
+* build tools: `patch`, `m4`
+
+## Processes and system
+
+* `ps`, `pgrep`, `pkill`, `killall`, `pidof`, `kill`, `nice`, `nohup`, `timeout`,
+  `xargs`, `watch`
+* `free`, `uptime`, `nproc`, `uname`, `arch`, `hostname`, `whoami`, `logname`, `id`,
+  `groups`, `getconf`, `tty`, `stty`
+* `date`, `cal`, `sleep`, `usleep`, `env`, `printenv`, `which`, `whereis`, `seq`,
+  `expr`, `factor`, `yes`, `tee`, `clear` (`cls`), `reset`, `tput`
+* `echo`, `printf`, `test` (`[`), `true`, `false`, `pwd` and `kill` are part of the
+  shell, and exist as commands for other programs too
+* `cygpath` converts paths; `doas` runs a command as administrator (below)
 
 `timeout` works as GNU's: `-s` picks the signal, and `-k` sends KILL when
 the command ignores it.

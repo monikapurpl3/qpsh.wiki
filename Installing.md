@@ -58,6 +58,11 @@ The installer prints the command that appends the folder to your user
 Running `--install` again replaces a running copy safely: the old file is
 renamed aside first.
 
+### Removing it
+
+Delete `%USERPROFILE%\.qpsh` and its entry in your `PATH`. The other folders qpsh
+may have made are listed in [[Security]].
+
 ## Windows Terminal
 
 The installer prints a profile entry. Add it to the `profiles.list` array

@@ -10,11 +10,12 @@ into qpsh.
 * Rules: static pattern rules, double-colon rules, grouped targets (`&:`
   and patterns with several targets), order-only
   prerequisites, suffix rules, `vpath`/`VPATH`, `.SECONDEXPANSION`.
+* Archive members: `lib.a(x.o y.o)` as targets and prerequisites, `$%`, rules
+  for `(%.o)` and `.c.a`, and `lib.a(*.o)`. See below.
 * The built-in rules, in the same order: C, C++, Fortran, Ratfor, Pascal,
   Modula-2, assembler, yacc, lex, Texinfo and TeX. Those for RCS and SCCS
   are left out.
 * `make me a sandwich` works best as administrator.
-* Not supported: archive members as targets (`lib.a(x.o)`).
 * Special targets: `.PHONY`, `.SECONDARY`, `.INTERMEDIATE` (intermediate
   files are deleted afterwards, as in GNU make), `.PRECIOUS`,
   `.DELETE_ON_ERROR`, `.ONESHELL`, `.SILENT`, `.NOTPARALLEL`.
@@ -28,7 +29,7 @@ into qpsh.
 * Messages and exit codes match GNU make: "Nothing to be done", "is up to
   date", `*** [file:line: target] Error N`.
 
-There are 88 test cases recorded from GNU make 4.4.1 (see
+There are 92 test cases recorded from GNU make 4.4.1 (see
 [[Development]]).
 
 ## Windows adaptations
@@ -48,6 +49,27 @@ There are 88 test cases recorded from GNU make 4.4.1 (see
   shell instead.
 * File times are read a directory at a time, the way ninja does, instead
   of one `stat` per file.
+
+## Archive members
+
+A library can be kept up to date member by member:
+
+```make
+OBJS = lexer.o parser.o
+libx.a: libx.a($(OBJS))
+	ranlib $@
+```
+
+Only the objects whose source changed are compiled and put into the archive.
+This works as in GNU make, with three improvements:
+
+* `make -j` is safe: recipes for members of the same archive run one at a
+  time (GNU make would run several `ar` at once, which can spoil the archive).
+  Compiling still runs in parallel.
+* The built-in rule runs `ar` with `U`. The `ar` of MinGW and of LLVM leave out
+  dates by default, and then GNU make adds every member again each time. If you
+  set `ARFLAGS` yourself, include the `U`: `ARFLAGS = rvU`.
+* The dates in MSVC's `.lib` files and in thin archives are read too.
 
 ## Extras
 

@@ -1,0 +1,48 @@
+qpsh wants your existing scripts and makefiles to work unchanged. It is compared
+with the originals all the time; this page shows how, and where it differs.
+
+## How it's tested
+
+| part | compared with | result |
+|---|---|---|
+| shell | bash 5.2, [Oils spec tests](https://github.com/oils-for-unix/oils/tree/master/spec): 2,429 cases | same output and status in 83.8% |
+| shell | bash's own test suite | 77.3% of the expected lines (bash itself: 99.7%) |
+| shell | [bats-core](https://github.com/bats-core/bats-core) 1.14.0's own tests: 482 | 468 pass (bash: 469) |
+| shell and tools | release `configure` scripts of expat, m4, make, pcre2, sed, xz | the same `config.h` as in MSYS2, 4–8 times faster; one line differs in m4's and make's |
+| make | GNU make 4.4.1: 92 recorded cases | identical |
+| make | dry runs of FFmpeg, zstd, Lua, json-fortran, nvbandwidth | identical |
+| pkg-config | pkgconf | identical in the test suite |
+| tools and shell | MSYS2's, 236 commands and shell operations on the same input (`bench/commands.py`) | identical output |
+| all of it | FFmpeg 9.1 with MSVC, clang and gcc | the same `config.h`, working programs |
+
+The bash numbers look lower than daily use feels. About half of the differing
+Oils cases are interactive features tried without a terminal, `C:/…` paths,
+signals and process limits, which scripts seldom depend on. The scripts that run these suites and the full list of what
+differs are in
+[conformance/](https://github.com/monikapurpl3/qpsh/tree/main/conformance).
+
+## Different on purpose
+
+A script that works in bash should work in qpsh. Where doing it differently
+is better on Windows, or just better, qpsh does:
+
+* Paths are shown as `C:/Users/me`, which every Windows program understands
+  (`/c/Users/me` is accepted).
+* `IFS=:` doesn't split `C:/a:D:/b` inside the drive letters.
+* Scripts saved with a byte order mark or in UTF-16 run.
+* `cut -c` and `tr` count characters, not bytes, in UTF-8 text.
+* `gzip` uses all processor cores.
+* `make -j` without a number starts one job per logical processor instead of
+  unlimited ones, and never runs two recipes for members of one archive at once.
+* `make` tells you what's missing and what you have instead.
+
+## Not there
+
+* Named pipes in the file system (`mkfifo`), setuid, and file owners: Windows
+  has no counterpart.
+* Strings can't hold NUL bytes or invalid UTF-8.
+* make's rules for RCS and SCCS.
+
+[[Shell]], [[Make]] and [[Stability and limits]] have the details of each part.
+Found something else? That's a bug: please
+[report it](https://github.com/monikapurpl3/qpsh/issues).
