@@ -11,7 +11,7 @@
 | `crates/qawk` | awk |
 | `crates/qarchive` | tar, xz/lzma, zstd, bzip2 |
 | `crates/qdev` | patch, m4 |
-| `crates/organic` | organic: prefixes, pkg-config, conda-forge client (HTTP, solver), vcpkg/pixi backends |
+| `crates/organic` | organic: prefixes, pkg-config, conda-forge client (HTTP, solver), vcpkg/pixi backends; `ports/`: its recipes, which are vcpkg ports |
 
 Everything is written against `std` and the Win32 API directly. There are
 no third-party crates. HTTP goes through WinHTTP and hashing through CNG,

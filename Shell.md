@@ -57,6 +57,20 @@ them to it.
 title set by `PS1` or `PROMPT_COMMAND` wins. The old title comes back when the
 shell ends. `QPSH_OSC=0` turns all of this off.
 
+### What a quiet configure is doing
+
+FFmpeg's `./configure` prints nothing until it's done. When a script called
+`configure`, `config`, `autogen` or `bootstrap` has been silent for a second and a
+half, the last line of the terminal shows where it is, and the taskbar how far:
+
+```
+configure: line 7412 of 9043, 14 s: check_func_headers windows.h GetModuleHandle
+```
+
+The line goes away as soon as anything else is printed or asked, and it never
+gets into pipes, files or logs. `QPSH_PROGRESS=0` turns it off, and
+`QPSH_PROGRESS=1` turns it on for every script.
+
 ### The clipboard
 
 `/dev/clipboard` is the clipboard's text, as in Cygwin:

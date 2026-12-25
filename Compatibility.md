@@ -34,7 +34,8 @@ is better on Windows, or just better, qpsh does:
 * `gzip` uses all processor cores.
 * `make -j` without a number starts one job per logical processor instead of
   unlimited ones, and never runs two recipes for members of one archive at once.
-* `make` tells you what's missing and what you have instead.
+* `make` tells you what's missing and what you have instead, and when a program
+  can't start for lack of a DLL, the shell says which one.
 
 ## Not there
 

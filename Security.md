@@ -17,6 +17,7 @@ It installs no service and changes no registry settings. It writes to:
 | place | what |
 |---|---|
 | `%USERPROFILE%\.qpsh\bin` | the commands, after `--install` |
+| `%USERPROFILE%\.qpsh\b` | libraries while they are being built, and the logs of one that failed |
 | `~/.qpsh_history` | the commands you typed in interactive shells |
 | `%LOCALAPPDATA%\qpsh` | remembered compiler environments, `config.site` |
 | `%LOCALAPPDATA%\organic` | package index and downloads, the global environment |
@@ -90,6 +91,25 @@ unlike `cmd`.
 `doas` asks through Windows' own consent window and gives administrator rights
 to one command; [[Applets]] describes it. Nothing else in qpsh asks for them.
 How it passes the command on safely is described in [[Development]].
+
+## When Microsoft Defender complains
+
+`./configure` scripts compile and start many tiny programs, which look odd to a
+virus scanner. A known case is FFmpeg's `configure` with gcc: one of its checks is a
+five-line program that takes the address of `VirtualAlloc` and ends. Defender may
+call that `Trojan:Win64/ShellcodeRunner.GSY!MTB` and delete
+`Temp\ffconf.…\test.exe`. It does so when the same file is compiled without qpsh,
+too, and the build isn't harmed: the check only has to link.
+
+To see what was found, in PowerShell:
+
+```powershell
+Get-MpThreatDetection | Sort-Object InitialDetectionTime | Select-Object -Last 5 InitialDetectionTime, Resources, ProcessName
+```
+
+A test program in a `configure`'s temporary folder is most likely a false alarm.
+Anything else deserves a closer look. Don't exclude folders from scanning because a
+web page says so, this one included: qpsh doesn't need it.
 
 ## Reporting a problem
 

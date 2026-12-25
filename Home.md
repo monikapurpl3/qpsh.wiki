@@ -29,6 +29,26 @@ New here? Start with [[Installing]].
 * **Windows text and paths handled**: UTF-8 throughout, accented and CJK file
   names, paths over 260 characters. → [[Text and paths]]
 
+## What it is, and what it isn't
+
+MSYS2 brings a world of its own: a package manager and thousands of packages
+built for it. qpsh goes the other way. Windows already has compilers, package
+collections and build tools, and qpsh makes Unix builds work with them:
+
+* **Libraries** come from conda-forge and vcpkg, in the form native Windows
+  programs use. [[organic]] is the part that ties them to your project; it isn't a
+  collection of its own, apart from [a few recipes](organic#libraries-that-neither-has)
+  for libraries nobody else has.
+* **Compilers** are the ones you have: Visual Studio's, clang, gcc, Intel's.
+* **Built in** is what Unix builds need and Windows lacks, or where a port would
+  be slow: the shell, make and the usual tools.
+* **Other tools** (CMake, Ninja, NASM, bison and flex…) come from wherever you
+  like; `organic add -g` gets them from conda-forge.
+
+So if you want a whole Unix-like system with a package for everything, MSYS2 is
+the better choice, and the two work side by side. If you want a project's
+`./configure && make` to work with native Windows tools, that is what qpsh is for.
+
 ## Good to know
 
 * [[Compatibility]]: how closely it follows bash, GNU make and the GNU tools

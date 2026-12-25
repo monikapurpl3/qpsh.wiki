@@ -15,6 +15,7 @@ command` works too. To set one for good, put `export NAME=value` in `~/.qpshrc`
 | `QPSH_UTF8_CONSOLE=0` | leave the console's code page alone (qpsh normally switches it to UTF-8 while it runs) |
 | `QPSH_TITLE` | the window title, written like `PS1` (default `\w`); empty: none |
 | `QPSH_OSC=0` | don't send the terminal the title, the folder or prompt marks (see [[Shell]]) |
+| `QPSH_PROGRESS` | `0`: don't show what a quiet `./configure` is doing; `1`: show it for every script (see [[Shell]]) |
 | `QPSH_TMP` | the folder `/tmp` stands for |
 | `QPSHRC` | interactive startup file (default `~/.qpshrc`) |
 | `HISTFILE` | where the history is kept (default `~/.qpsh_history`) |

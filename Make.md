@@ -74,7 +74,8 @@ This works as in GNU make, with three improvements:
 ## Extras
 
 * **Progress**: on a terminal, recipes show `[n/total]` counters, with
-  the total estimated up front like ninja. Windows Terminal shows the
+  the total estimated up front like ninja. Makefiles that hide their commands
+  and print lines of their own have it, too: `[ 12/434] CC libavutil/dict.o`. Windows Terminal shows the
   progress in the tab and taskbar. The run ends with a summary such as
   `make: 48 recipes run in 1.84s, up to 32 parallel jobs`. `--no-progress`
   or `QMAKE_PROGRESS=0` turns it off; `--progress` or `QMAKE_PROGRESS=1`

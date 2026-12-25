@@ -110,8 +110,35 @@ project's environment like `.organic/env`: `pkg-config`, CMake and the
 compilers find them. vcpkg versions come from its registry baseline,
 which `organic.lock` records (`# vcpkg baseline: …`), so `organic sync`
 elsewhere builds the same versions; `organic update` moves to vcpkg's
-newest baseline. A name neither has is refused and `organic.toml` is
+newest baseline. A name nobody has is refused and `organic.toml` is
 left as it was.
+
+### Libraries that neither has
+
+Some libraries aren't on conda-forge and not in vcpkg. For these organic has
+recipes of its own, mostly for the ones FFmpeg can use:
+
+| | |
+|---|---|
+| video | `davs2`, `lcevcdec`, `openapv`, `svt-jpeg-xs`, `uavs3d`, `xavs2`, `xevd`, `xeve`, `xvidcore`, `vidstab` |
+| audio | `libbs2b`, `liblc3`, `mpeghdec`, `opencore-amr`, `shine`, `vo-amrwbenc`, `pocketsphinx` |
+| the rest | `aribb24`, `astcenc`, `libcaca`, `libklvanc`, `libplacebo`, `librist`, `zvbi` |
+
+`organic add xavs2` is all it takes. vcpkg downloads the project's own source,
+checks it against the SHA-512 in the recipe and builds it with your compiler
+(MSVC or gcc), so it lands in the `[vcpkg]` section like the others. If you have no
+vcpkg (Visual Studio brings one), organic fetches it. When vcpkg gets a port of the
+same name, that one is used instead. Most take a few
+seconds and `davs2` a minute; `libplacebo` first builds the Vulkan shader compilers
+it needs, which takes several. With MSVC, `libplacebo` and `zvbi` also need `clang-cl`,
+from LLVM or Visual Studio's "C++ Clang tools". The recipes are in
+[`crates/organic/ports`](https://github.com/monikapurpl3/qpsh/tree/main/crates/organic/ports).
+
+Mind the licenses: `davs2`, `xavs2`, `xvidcore`, `vidstab` and `zvbi` are GPL or
+partly GPL, and `mpeghdec` has terms of Fraunhofer's own. `organic info NAME` shows them.
+
+A library you built yourself works too: put its folder (the one with `include`
+and `lib`) into `ORGANIC_PREFIX`.
 
 ### Libraries for gcc, llvm-mingw and zig
 
@@ -186,7 +213,8 @@ any `if()`, a Meson `dependency()` without `required: false`, a
 it is shown (`--enable-libfdk-aac`, `-Dglib=enabled`, `WITH_OPUS`).
 Apple-only and Unix-only parts (`if(APPLE)`, frameworks, ALSA, X11…) are
 left out, and programs the build looks for are listed apart. Each
-library maps to a conda-forge package, else a vcpkg port; Python packages
+library maps to a conda-forge package, else a vcpkg port, else one of organic's
+own recipes (`from source`); what nobody has is listed at the end. Python packages
 of the same name are never picked. `organic scan --add` installs the
 missing required libraries.
 
@@ -242,7 +270,7 @@ search path is the current project's prefixes, so it works without
 
 ## Smoothing over Windows packaging
 
-Two things that usually cost an afternoon happen automatically:
+A few things that usually cost an afternoon happen automatically:
 
 * **Development files split into another package.** If a package you
   add installs nothing to build against (no headers, import libraries or
@@ -254,6 +282,9 @@ Two things that usually cost an afternoon happen automatically:
   MSVC reads as `foo.lib`, but many packages ship `libfoo.lib`. organic
   also installs such a library as `foo.lib` (a hardlink) when nothing else
   has that name. For example, `-lmp3lame` finds lame's `libmp3lame.lib`.
+* **bison and flex.** conda-forge's build for Windows calls them `win_bison` and
+  `win_flex`. `organic add bison flex` gets it and installs them under their usual
+  names as well, so `./configure` and makefiles find them.
 
 ## What organic does not do
 

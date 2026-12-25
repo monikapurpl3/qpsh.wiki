@@ -43,5 +43,5 @@ the shell exits. Programs keep running.
 | file names | Windows drops a dot or a space at the very end |
 | `ulimit` | accepts and shows values, but nothing enforces them |
 | not on Windows | named pipes in the file system (`mkfifo`), setuid, file owners (`chown` accepts everything and changes nothing) |
-| size of files | no limit; `sort` keeps its input in memory (about 1.6 times its size) |
+| size of files | no limit. `sort` uses up to three quarters of the free memory, then temporary files, as GNU's does (`-S` sets how much, `-T` or `TMPDIR` where) |
 | `TZ` | POSIX form only (`JST-9`), no city names |
