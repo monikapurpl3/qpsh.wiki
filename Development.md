@@ -30,8 +30,14 @@ sources, in `crates/qarchive/vendor`.
   A subshell clones that table, its copy-on-write variables and its
   working directory.
 * **Pipelines** run each stage on its own thread; stages that are external
-  programs get real pipes. In-process background jobs carry a cancel flag
-  that `kill` sets.
+  programs get real pipes. The threads are kept for the next pipeline
+  (`qcore::pool`, which make's recipes use too). A first stage that only writes, such as
+  `echo "$x"`, runs at once, into memory. In-process background jobs carry a cancel
+  flag that `kill` sets.
+* **Memory** for blocks of up to 1 KiB comes from `qcore::alloc`, the program's
+  global allocator: free lists by size, one set for each thread, and shared ones for
+  what a thread has too much of. A shell makes and drops short strings all the time, and Windows'
+  heap took two thirds of a loop.
 * **make** expands recipes on the main thread and runs them on worker
   threads through the `MakeHost` trait. qpsh implements that trait by
   running recipe lines in a fresh interpreter, or by spawning
@@ -52,7 +58,7 @@ sources, in `crates/qarchive/vendor`.
 
 ```powershell
 cargo test --workspace                    # unit tests of every crate
-cargo test -p qpsh --test make            # 92 make cases recorded from GNU make 4.4.1
+cargo test -p qpsh --test make            # 93 make cases recorded from GNU make 4.4.1
 cargo test -p qpsh --test organic         # pkg-config vs pkgconf, prefix activation
 ```
 

@@ -10,11 +10,12 @@ with the originals all the time; this page shows how, and where it differs.
 | shell | bash 5.2 on Linux: 8,000 random scripts (`bench/fuzz.py shell`) | same output and status in 99.7% |
 | shell | [bats-core](https://github.com/bats-core/bats-core) 1.14.0's own tests: 482 | 468 pass (bash: 469) |
 | shell and tools | release `configure` scripts of expat, m4, make, pcre2, sed, xz | the same `config.h` as in MSYS2, 4–8 times faster; one line differs in m4's and make's |
-| make | GNU make 4.4.1: 92 recorded cases | identical |
+| make | GNU make 4.4.1: 93 recorded cases | identical |
 | make | dry runs of FFmpeg, zstd, Lua, json-fortran, nvbandwidth | identical |
 | pkg-config | pkgconf | identical in the test suite |
 | tools and shell | MSYS2's, 236 commands and shell operations on the same input (`bench/commands.py`) | identical output |
-| all of it | FFmpeg 9.1 with MSVC, clang and gcc | the same `config.h`, working programs |
+| all of it | 15 projects (curl, OpenSSL, SQLite, xz...) with gcc, clang and `cl`, [on GitHub after every change](Projects) | they build, and what comes out works |
+| all of it | FFmpeg 9.1 with seven compilers | the same `config.h` as in MSYS2, working programs |
 
 The numbers of the first two look lower than daily use feels. About half of the
 differing Oils cases are interactive features tried without a terminal, `C:/…`
@@ -46,7 +47,7 @@ is better on Windows, or just better, qpsh does:
   has no counterpart.
 * Strings can't hold NUL bytes or invalid UTF-8.
 * make's rules for RCS and SCCS.
-* Some commands: `dd`, `fmt`, `pr`, `shred`, `getopt`, `zgrep`, `zless` and the like,
+* Some commands: `fmt`, `pr`, `shred`, `getopt`, `zgrep`, `zless` and the like,
   `bzgrep`, `xzgrep`, `flock`, `uuidgen`, `locate` and a few rarer ones.
 
 [[Shell]], [[Make]] and [[Stability and limits]] have the details of each part.

@@ -40,8 +40,8 @@ run inside qpsh (built-ins, functions, subshells) the process stays until they a
 | command line of a program | Windows allows 32 KB. Longer ones for compilers, linkers and `ar` go through a response file; others fail with `Argument list too long` (use `xargs`) |
 | length of a path | no limit in qpsh; a native program's working directory: 258 characters (see [[Text and paths]]) |
 | text in variables | UTF-8, without NUL bytes |
-| file names | Windows drops a dot or a space at the very end |
+| file names | a dot or a blank at the very end, which Windows would drop, is stored as another character, as in Cygwin and WSL; only programs that know this show it |
 | `ulimit` | accepts and shows values, but nothing enforces them |
 | not on Windows | named pipes in the file system (`mkfifo`), setuid, file owners (`chown` accepts everything and changes nothing) |
 | size of files | no limit. `sort` uses up to three quarters of the free memory, then temporary files, as GNU's does (`-S` sets how much, `-T` or `TMPDIR` where) |
-| `TZ` | POSIX form only (`JST-9`), no city names |
+| `TZ` | POSIX form (`JST-9`) and city names (`Europe/Zagreb`) |

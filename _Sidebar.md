@@ -2,6 +2,7 @@
 
 * [[Home]]
 * [[Installing]]
+* [[Why qpsh]]
 
 **Using it**
 
@@ -19,6 +20,7 @@
 * [[Security]]
 * [[Stability and limits]]
 * [[Benchmarks]]
+* [[Technical]]
 * [[Projects]]
 
 **For developers**

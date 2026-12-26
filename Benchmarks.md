@@ -5,43 +5,44 @@ Defender on.
 There are three questions, and they have different answers: how long real builds
 take, how fast the tools get through big files, and what a small command costs.
 
-## A real project: FFmpeg 9.1
+## Building projects
 
-The same source, options (`--disable-doc --disable-autodetect
---enable-gpl`) and compilers, each time from a clean environment, on 32
-threads:
+14 projects from their release archives, as their own instructions say: `configure` or
+CMake, `make -j16` or Ninja, install, and a test of what came out. The same gcc 16.2 for
+all three, one build at a time, on 26 December 2026:
 
-| | MSVC (`cl`) | | clang (`clang-cl`) | | gcc | |
-|---|---|---|---|---|---|---|
-| | **qpsh** | MSYS2 | **qpsh** | MSYS2 | **qpsh** | MSYS2 |
-| `configure` | **30 s** | 107 s | **33 s** | 113 s | **61 s** | 126 s |
-| `make -j32` | **78 s** | 121 s | **100 s** | 128 s | **155 s** | 185 s |
-| `make`, nothing to do | **0.8 s** | 2.9 s | **1.0 s** | 3.3 s | **0.4 s** | 2.6 s |
-| `make install` | **1.8 s** | 8.4 s | **2.3 s** | 8.2 s | **1.4 s** | 7.2 s |
+| | | qpsh | w64devkit 2.12 | MSYS2 |
+|---|---|---:|---:|---:|
+| curl | `configure` | **67 s** | 153 s | 449 s |
+| OpenSSL | Perl | **153 s** | fails | 347 s |
+| libiconv | `configure` | **28 s** | 75 s | 210 s |
+| xz | `configure` | **29 s** | 61 s | 158 s |
+| libvpx | its own `configure` | **30 s** | fails | 99 s |
+| Opus | `configure` | **11 s** | 39 s | 95 s |
+| PCRE2 | `configure` | **21 s** | 35 s | 90 s |
+| libxml2 | `configure` | **13 s** | 31 s | 88 s |
+| SQLite | `configure` | **42 s** | 52 s | 85 s |
+| dav1d | Meson | 26 s | **25 s** | 55 s |
+| libjpeg-turbo | CMake | **20 s** | 21 s | 23 s |
+| zlib | CMake | **4 s** | **4 s** | 5 s |
+| Lua | make | **2 s** | **2 s** | 3 s |
+| bzip2 | make | **2 s** | **2 s** | **2 s** |
 
-Both environments give the same `config.h` apart from folder names, and
-all six `ffmpeg.exe` encode video. Most of the time in `make -j32` is the
-compiler's own.
+The 12 that all three build take 4.4, 8.3 and 21 minutes together. The more of a build is
+`configure` and small tools, the larger the difference. Where nearly all of it is compiling
+there is little, or none, as with CMake and Ninja.
 
-[`examples/build-ffmpeg.sh`](https://github.com/monikapurpl3/qpsh/blob/main/examples/build-ffmpeg.sh)
-builds a fuller FFmpeg with qpsh alone: organic gets nasm and about 20
-libraries (x264, x265, SVT-AV1, dav1d, opus, lame, freetype and more). There
-is no MSYS2 and no manual setup: the Visual Studio environment loads by
-itself.
+All of it ran on the processor's 8 fast cores: on the slow ones, where Windows puts
+background work now and then, everything takes twice as long, whichever shell it is.
+If anything, this PC favours MSYS2 a little.
 
-`./configure` of other projects with MinGW gcc:
+What w64devkit lacks for two of them, and what it does better: [[Why qpsh]].
 
-| | expat | m4 | make | pcre2 | sed | xz |
-|---|---:|---:|---:|---:|---:|---:|
-| **qpsh** | **10 s** | **75 s** | **17 s** | **10 s** | **56 s** | **17 s** |
-| MSYS2 | 86 s | 314 s | 110 s | 73 s | 231 s | 122 s |
+## With every compiler: FFmpeg
 
-Both of these used MSYS2 with bash 5.2; the rest of this page a current one.
-
-### With every compiler
-
-FFmpeg again, with `--disable-doc --disable-autodetect` and `make -j32`, one build at a
-time on 26 December 2026. `configure` + `make`:
+A large project (FFmpeg 9.1), with each compiler that qpsh knows. `--disable-doc
+--disable-autodetect` and `make -j32`, one build at a time on 26 December 2026.
+`configure` + `make`:
 
 | | qpsh | MSYS2 | qpsh is |
 |---|---:|---:|---:|
@@ -52,6 +53,10 @@ time on 26 December 2026. `configure` + `make`:
 | Intel's `icx-cl` | 41 s + 122 s | 114 s + 177 s | 1.8× faster |
 | `zig cc` | 81 s + 98 s | 123 s + 153 s | 1.5× faster |
 | llvm-mingw's `clang` | 46 s + 78 s | 105 s + 140 s | 2.0× faster |
+
+Both give the same `config.h` apart from folder names, and all the `ffmpeg.exe` encode
+video. A second `make` with nothing to do takes 0.4 to 1 s in qpsh and 2.6 to 3.3 s in
+MSYS2, `make install` 1.4 to 2.3 s and 7.2 to 8.4 s.
 
 What each of them needs before that is in [[Native toolchains]].
 
@@ -64,68 +69,67 @@ does nearly all the work.
 
 | 400 shell recipes | -j1 | -j2 | -j4 | -j8 | -j16 | -j32 |
 |---|---:|---:|---:|---:|---:|---:|
-| MSYS2 | 42.3 s | 20.5 s (2.1×) | 11.4 s (3.7×) | 8.9 s (4.8×) | 8.9 s (4.8×) | 9.1 s (4.7×) |
-| **qpsh** | **0.34 s** | **0.25 s** | **0.18 s** | **0.20 s** | **0.20 s** | **0.22 s** |
+| MSYS2 | 44.1 s | 22.3 s (2.0×) | 14.4 s (3.1×) | 11.0 s (4.0×) | 10.9 s (4.0×) | 11.4 s (3.9×) |
+| **qpsh** | **0.28 s** | **0.20 s** | **0.20 s** | **0.20 s** | **0.20 s** | **0.23 s** |
 
 | 3 FFmpeg libraries | -j1 | -j2 | -j4 | -j8 | -j16 | -j32 |
 |---|---:|---:|---:|---:|---:|---:|
-| MSYS2 | 134.0 s | 69.0 s (1.9×) | 40.2 s (3.3×) | 29.6 s (4.5×) | 27.5 s (4.9×) | 27.6 s (4.9×) |
-| **qpsh** | **119.3 s** | **63.3 s** (1.9×) | **36.4 s** (3.3×) | **27.0 s** (4.4×) | **24.8 s** (4.8×) | **24.0 s** (5.0×) |
+| MSYS2 | 136.8 s | 70.5 s (1.9×) | 40.1 s (3.4×) | 31.4 s (4.4×) | 30.0 s (4.6×) | 28.0 s (4.9×) |
+| **qpsh** | **120.0 s** | **62.7 s** (1.9×) | **37.0 s** (3.2×) | **29.0 s** (4.1×) | **27.3 s** (4.4×) | **24.5 s** (4.9×) |
 
-* A recipe takes MSYS2 about 100 ms, most of it for starting `sh`, `sed` and `mv`. It gets
+* A recipe takes MSYS2 about 110 ms, most of it for starting `sh`, `sed` and `mv`. It gets
   no faster with more than 8 jobs, and 32 threads don't change that. qpsh runs all three
-  inside itself: with one job it does in a third of a second what MSYS2 does in 9 with
-  32.
-* Compiling scales alike in both, since it is gcc that runs. There qpsh is 9 to 15%
+  inside itself: with one job it does in 0.3 seconds what MSYS2 does in 11 with 8 or more.
+* Compiling scales alike in both, since it is gcc that runs. There qpsh is 8% to 15%
   faster.
 
-`bench/jobs.py` measures this.
+Up to 16 jobs ran on the fast cores, 32 on all of them. `bench/jobs.py` measures this.
 
 ## Big files
 
 How fast a tool is once it runs. The input is 2 GiB of text like a log (512 MiB where
 noted), already in the file cache, so starting the program doesn't count.
 Speed is input per second (for the decompressors, `head`, `tail` and `tar x`, output), best of two runs,
-on 23 December 2026:
+on the fast cores, on 26 December 2026:
 
 | | MSYS2, MB/s | qpsh, MB/s | qpsh is |
 |---|---:|---:|---:|
-| `cat f \| wc -c` | 1,037 | 7,265 | 7.0× faster |
-| `cat f > out` | 2,718 | 3,919 | 1.4× faster |
-| `wc` | 244 | 877 | 3.6× faster |
-| `wc -l` | 5,407 | 7,713 | 1.4× faster |
-| `grep -c ERROR` | 2,076 | 4,436 | 2.1× faster |
-| `grep -c`, no match | 2,186 | 6,754 | 3.1× faster |
-| `grep -ci` | 975 | 1,565 | 1.6× faster |
-| `grep -cE 'ERROR [0-9]+7 .*tion'` | 1,064 | 3,986 | 3.7× faster |
-| `sed s/ERROR/error/` | 241 | 548 | 2.3× faster |
-| `awk '{s+=$3} …'` | 323 | 565 | 1.8× faster |
-| `awk`, counting words ¹ | 38 | 104 | 2.8× faster |
-| `cut -d' ' -f2,3` | 42 | 1,614 | 39× faster |
-| `tr a-z A-Z` | 717 | 1,911 | 2.7× faster |
-| `head -n 10000000` | 664 | 2,078 | 3.1× faster |
-| `tail -n 10000000` | 416 | 1,842 | 4.4× faster |
-| `sort` ¹ | 209 | 405 | 1.9× faster |
-| `sort -n -k3,3` ¹ | 198 | 227 | 1.1× faster |
-| `uniq -c` | 35 | 900 | 25× faster |
-| `md5sum` | 847 | 1,048 | 1.2× faster |
-| `sha1sum` | 898 | 2,571 | 2.9× faster |
-| `sha256sum` | 423 | 2,104 | 5.0× faster |
-| `sha512sum` | 616 | 761 | 1.2× faster |
-| `b2sum` | 1,001 | 1,221 | 1.2× faster |
-| `cksum` | 5,272 | 6,393 | 1.2× faster |
-| `base64` ¹ | 455 | 1,604 | 3.5× faster |
-| `base64 -d` ¹ | 191 | 700 | 3.7× faster |
-| `gzip` ¹ | 35 | 452 | 13× faster |
-| `gzip -d` ¹ | 189 | 271 | 1.4× faster |
-| `zstd` | 785 | 1,689 | 2.2× faster |
-| `zstd -T1` | 247 | 239 | level |
-| `zstd -d` | 1,012 | 1,167 | 1.2× faster |
-| `xz -T0` ¹ | 23 | 23 | level |
+| `cat f \| wc -c` | 1,263 | 6,508 | 5.2× faster |
+| `cat f > out` | 2,497 | 3,768 | 1.5× faster |
+| `wc` | 245 | 5,804 | 24× faster |
+| `wc -l` | 4,383 | 7,405 | 1.7× faster |
+| `grep -c ERROR` | 1,952 | 4,130 | 2.1× faster |
+| `grep -c`, no match | 2,085 | 6,136 | 2.9× faster |
+| `grep -ci` | 1,003 | 1,432 | 1.4× faster |
+| `grep -cE 'ERROR [0-9]+7 .*tion'` | 1,048 | 3,977 | 3.8× faster |
+| `sed s/ERROR/error/` | 246 | 1,042 | 4.2× faster |
+| `awk '{s+=$3} …'` | 333 | 598 | 1.8× faster |
+| `awk`, counting words ¹ | 36 | 98 | 2.8× faster |
+| `cut -d' ' -f2,3` | 41 | 1,639 | 40× faster |
+| `tr a-z A-Z` | 536 | 2,360 | 4.4× faster |
+| `head -n 10000000` | 500 | 2,026 | 4.0× faster |
+| `tail -n 10000000` | 297 | 1,762 | 5.9× faster |
+| `sort` ¹ | 209 | 697 | 3.3× faster |
+| `sort -n -k3,3` ¹ | 188 | 577 | 3.1× faster |
+| `uniq -c` | 36 | 902 | 25× faster |
+| `md5sum` | 891 | 1,101 | 1.2× faster |
+| `sha1sum` | 930 | 2,619 | 2.8× faster |
+| `sha256sum` | 457 | 2,261 | 4.9× faster |
+| `sha512sum` | 637 | 823 | 1.3× faster |
+| `b2sum` | 1,063 | 1,294 | 1.2× faster |
+| `cksum` | 5,238 | 6,711 | 1.3× faster |
+| `base64` ¹ | 484 | 1,790 | 3.7× faster |
+| `base64 -d` ¹ | 546 | 1,933 | 3.5× faster |
+| `gzip` ¹ | 38 | 340 | 8.8× faster |
+| `gzip -d` ¹ | 195 | 287 | 1.5× faster |
+| `zstd` | 826 | 1,309 | 1.6× faster |
+| `zstd -T1` | 251 | 247 | level |
+| `zstd -d` | 1,018 | 1,249 | 1.2× faster |
+| `xz -T0` ¹ | 17 | 17 | level |
 | `xz -T1` ² | 2.3 | 2.4 | level |
-| `xz -d` ¹ | 689 | 908 | 1.3× faster |
-| `tar c`, one big file | 1,517 | 3,628 | 2.4× faster |
-| `tar x`, one big file | 1,429 | 3,522 | 2.5× faster |
+| `xz -d` ¹ | 532 | 735 | 1.4× faster |
+| `tar c`, one big file | 1,227 | 3,703 | 3.0× faster |
+| `tar x`, one big file | 1,213 | 3,579 | 3.0× faster |
 
 ¹ 512 MiB of text &nbsp; ² 64 MiB
 
@@ -146,28 +150,29 @@ MSYS2: coreutils 9.0, grep 3.12, sed 4.10, gawk 5.4.2, gzip 1.15, xz 5.8.5, zstd
 ## Small commands
 
 Scripts mostly run small commands, thousands of them, and there the tool's speed
-hardly matters. MSYS2 starts a program for each one, which takes it 20 to 30 ms. In qpsh
-the commands are part of the shell, and a call takes about 0.05 ms:
+hardly matters. MSYS2 starts a program for each one, which takes it 25 to 30 ms. In qpsh
+the commands are part of the shell. Each time includes starting the shell:
 
 | | MSYS2 | qpsh |
 |---|---:|---:|
-| `cat` of a small file | 22 ms | 0.02 ms |
-| 300 × `x=$(echo hi)` | 3.18 s | 0.8 ms |
-| 200 × `echo x \| cat` | 8.38 s | 27 ms |
-| 20,000 × `cd s/d; cd ../..` | 12.0 s | 1.23 s |
-| 100,000 function calls | 659 ms | 118 ms |
-| `while read` over a file | 3.95 s | 251 ms |
-| `make`, 5,000 targets, nothing to do | 989 ms | 100 ms |
-| `make`, archive with 3,000 members, nothing to do | 11.9 s | 91 ms |
-| starting the shell itself | 17 ms | 9 ms |
-| starting a Windows program | 26 ms | 12 ms |
+| 300 × `x=$(echo hi)` | 4.6 s | 18 ms |
+| 200 × `echo x \| cat` | 10.3 s | 18 ms |
+| 200 × `sed` on a small file | 5.9 s | 83 ms |
+| a loop, 100,000 steps | 528 ms | 39 ms |
+| 50,000 function calls | 548 ms | 37 ms |
+| 50,000 × `${x##*/}` and `${x%%.*}` | 529 ms | 37 ms |
+| `while read` over 20,000 lines | 367 ms | 61 ms |
+| `make`, 3,000 targets, nothing to do | 630 ms | 146 ms |
+| `make -j8`, 200 recipes with `sed` and `mv` | 4.5 s | 104 ms |
+| starting the shell itself | 22 ms | 16 ms |
+| starting a Windows program | 31 ms | 16 ms |
 
-The first three are hundreds or thousands of times faster, but that's MSYS2's process start
-being avoided, not `cat` being faster. It's why `configure` is 4 to 8 times
-faster, and why a build that is mostly compiling gains less.
+The first three are up to hundreds of times faster, but that's MSYS2's process start being avoided,
+not `cat` or `sed` being faster. It's why projects with a large `configure` script gain so
+much, and why a build that is mostly compiling gains less.
 
-`bench/commands.py` runs 236 such commands and shell operations in both and compares
-the output too.
+[[Why qpsh]] has the same for w64devkit and busybox-w32. `bench/commands.py` runs 237 commands and
+shell operations in both and compares the output too.
 
 ## Where MSYS2 is faster
 

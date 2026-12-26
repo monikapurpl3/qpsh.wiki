@@ -56,7 +56,9 @@ the better choice, and the two work side by side. If you want a project's
 * [[Compatibility]]: how closely it follows bash, GNU make and the GNU tools
 * [[Security]]: what is trusted, what is checked, what it writes to your PC
 * [[Stability and limits]]: what happens when something crashes
-* [[Benchmarks]]: numbers against MSYS2
+* [[Why qpsh]]: and not w64devkit or busybox-w32, or together with them
+* [[Benchmarks]]: numbers against MSYS2 and w64devkit
+* [[Technical]]: where the time goes, part by part
 * [[Environment variables]]: all settings in one table
 * [[Development]]: code layout, design, tests
 * [[For AI agents]]: how coding agents should drive qpsh
@@ -78,9 +80,12 @@ doesn't fork:
 * `make` recipes written for `/bin/sh` run in the embedded interpreter, with
   no shell process per recipe line.
 
-## A real-world check
+## Does it work with real projects?
 
-[`examples/build-ffmpeg.sh`](https://github.com/monikapurpl3/qpsh/blob/main/examples/build-ffmpeg.sh)
-builds FFmpeg 9.1 with MSVC, clang or gcc from a clean checkout in a few
-minutes. It gets about 20 libraries (x264, x265, SVT-AV1, dav1d, opus, lame and
-more) from organic and needs no setup.
+curl, OpenSSL, SQLite, libxml2, Opus, PCRE2, xz and eight others are built from their releases with
+gcc, clang and `cl` after every change to qpsh: [the table](Projects). In your own
+checkout, `qpsh tests/projects/build.sh gcc` does the same.
+
+A larger one, [`examples/build-ffmpeg.sh`](https://github.com/monikapurpl3/qpsh/blob/main/examples/build-ffmpeg.sh),
+builds FFmpeg with MSVC, clang or gcc and about 20 libraries from organic, from a clean
+checkout.

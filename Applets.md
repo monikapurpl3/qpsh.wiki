@@ -36,11 +36,15 @@ forms.
 ## Files
 
 `ls` (`dir`, `vdir`), `cp`, `mv`, `rm`, `ln`, `link`, `unlink`, `mkdir`, `rmdir`,
-`install`, `touch`, `truncate`, `chmod`, `chown`, `chgrp`, `stat`, `du`, `df`, `find`,
+`install`, `touch`, `truncate`, `dd`, `chmod`, `chown`, `chgrp`, `stat`, `du`, `df`, `find`,
 `tree`, `file`, `mktemp`, `realpath`, `readlink`, `basename`, `dirname`, `sync`
 
 `chmod` stores Unix modes as WSL does, and `ls -l`, `test -x`, `cp` and `tar` use
 them. `chown` and `chgrp` accept everything and change nothing.
+
+`dd` does what GNU's does, conversions included. Files are read in large pieces however
+small `bs` is, and `bs=1G` takes no gigabyte of memory. `if=//./PhysicalDrive1` is a whole
+disk, for which Windows wants an administrator.
 
 `ls --hyperlink=auto` and `tree --hyperlink` make the names links that open in a
 click (Ctrl-click in Windows Terminal). `ls` writes control characters in names as

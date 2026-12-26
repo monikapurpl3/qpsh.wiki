@@ -48,9 +48,9 @@ command` works too. To set one for good, put `export NAME=value` in `~/.qpshrc`
 
 ## Tools
 
-`LESS`, `LS_COLORS` and `GREP_COLORS` work as in the originals. `TZ` takes the
-POSIX form (`TZ=JST-9`, `TZ=CET-1CEST,M3.5.0,M10.5.0/3`); city names such as
-`Asia/Tokyo` aren't known yet and give local time.
+`LESS`, `LS_COLORS` and `GREP_COLORS` work as in the originals. `TZ` takes city
+names (`TZ=Asia/Tokyo`) and the POSIX form (`TZ=JST-9`,
+`TZ=CET-1CEST,M3.5.0,M10.5.0/3`).
 
 ## What the shell sets
 

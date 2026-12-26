@@ -100,6 +100,20 @@ allocations". The reason is under "clang in builds made for gcc".
 
 gcc and nasm have to be there in both; in qpsh `organic add gcc gxx nasm` gets them. The times are in [[Benchmarks]].
 
+## nmake with several jobs
+
+Some projects build with `cl` through a makefile for `nmake`, which runs one command at a
+time however many cores there are. `jom` reads the same makefiles and runs several.
+`organic add jom` gets it, and qpsh loads Visual Studio's environment for it. OpenSSL 3.4 on 32
+threads takes 2 minutes with it and 12½ with `nmake`:
+
+```sh
+organic add perl nasm jom
+perl Configure VC-WIN64A /FS && jom -j32
+```
+
+`/FS` lets several `cl` write the same `.pdb` file.
+
 ## Which projects build
 
 `qpsh tests/projects/build.sh COMPILER` builds these from their release archives as
@@ -115,8 +129,8 @@ their own instructions say, and runs the result:
 | jq (`autoreconf`, then `configure`) | yes | – | – |
 
 – means that the project itself doesn't support that compiler. With `cl`, curl and
-libxml2 are built with their CMake files, bzip2 and OpenSSL with `nmake`, as they
-ask for. FFmpeg builds with all of gcc, clang, `cl`, `clang-cl`, icx, llvm-mingw and
+libxml2 are built with their CMake files, bzip2 and OpenSSL with their makefiles for
+`nmake`, as they ask for. FFmpeg builds with all of gcc, clang, `cl`, `clang-cl`, icx, llvm-mingw and
 zig.
 
 Paths such as `/c/x` in environment variables (`JAVA_HOME=/c/jdk`,
