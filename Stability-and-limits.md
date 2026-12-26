@@ -30,8 +30,8 @@ default.
 Ctrl-C, `kill` and `timeout` reach built-in commands, functions and subshells as
 well as programs, and run their traps. [[Shell]] has the details.
 
-Background jobs that run inside qpsh (built-ins, functions, subshells) end when
-the shell exits. Programs keep running.
+Background jobs of a script run on after it has ended, as in bash. For those that
+run inside qpsh (built-ins, functions, subshells) the process stays until they are done.
 
 ## Limits
 

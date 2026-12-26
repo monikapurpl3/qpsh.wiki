@@ -23,7 +23,8 @@ New here? Start with [[Installing]].
   → [[Native toolchains]]
 * **Libraries without hunting**: `organic scan` reads a project's build files
   and says which libraries it needs; `organic add zlib` installs prebuilt ones
-  from conda-forge, and has vcpkg build what conda-forge lacks. Compilers,
+  from conda-forge, has vcpkg build what conda-forge lacks, and finds the source of
+  what neither has. Compilers,
   CMake, `./configure` and `pkg-config` find them as soon as you `cd` into the
   project. → [[organic]]
 * **Windows text and paths handled**: UTF-8 throughout, accented and CJK file
@@ -37,8 +38,9 @@ collections and build tools, and qpsh makes Unix builds work with them:
 
 * **Libraries** come from conda-forge and vcpkg, in the form native Windows
   programs use. [[organic]] is the part that ties them to your project; it isn't a
-  collection of its own, apart from [a few recipes](organic#libraries-that-neither-has)
-  for libraries nobody else has.
+  collection of its own. What neither has it [builds from the library's
+  source](organic#libraries-that-neither-has), which others' lists tell it where to
+  find.
 * **Compilers** are the ones you have: Visual Studio's, clang, gcc, Intel's.
 * **Built in** is what Unix builds need and Windows lacks, or where a port would
   be slow: the shell, make and the usual tools.

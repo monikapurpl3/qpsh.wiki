@@ -110,6 +110,9 @@ Windows' own and works too.
 
 ## Running programs and scripts
 
+* Commands can come in on standard input (`generate | qpsh`, `bash -s < file`). Each
+  runs as soon as it is complete, so a program can keep a shell open and talk to it,
+  and `read` in such a script gets the line after it.
 * Shell scripts with an `sh`/`bash` shebang, or with no shebang, run
   in-process.
 * Other interpreters named in a shebang are looked up as applets, then on
@@ -142,13 +145,14 @@ Windows' own and works too.
   subshell signals the shell itself, so watchdog timeouts work. After
   `fg`, a program that doesn't end on the first Ctrl-C ends on the
   second.
+* Shell code in the background (`( … ) &`, a function with `&`) runs on after the
+  script has ended, as in bash. The qpsh process stays until it is done, since that
+  is where it runs; programs in the background are on their own.
 * Each subshell has its own job table, as in bash: `wait` in a subshell
   waits only for the jobs that subshell started.
 * `chmod` stores Unix modes in an NTFS extended attribute, as WSL does;
   `ls -l`, `stat` and `test -x` read them. `umask` applies to files the
   shell creates with a redirection.
-* Background jobs that run inside qpsh (builtins, functions, subshells)
-  end when the shell exits; external programs keep running.
 * Strings are UTF-8 text: a NUL byte ends a string, and `$'\377'` gives
   the character U+00FF, not the byte.
 * As on Cygwin and MSYS, `test -e/-f/-x/-s/-r foo` also accepts `foo.exe`.

@@ -38,6 +38,49 @@ itself.
 
 Both of these used MSYS2 with bash 5.2; the rest of this page a current one.
 
+### With every compiler
+
+FFmpeg again, with `--disable-doc --disable-autodetect` and `make -j32`, one build at a
+time on 26 December 2026. Seconds for `configure` + `make`:
+
+| | qpsh | MSYS2 | qpsh is |
+|---|---:|---:|---:|
+| gcc (MinGW) | 50 + 129 | 112 + 178 | 1.6× faster |
+| `cl` | 28 + 83 | 96 + 134 | 2.1× faster |
+| `clang-cl` | 31 + 104 | 100 + 152 | 1.9× faster |
+| LLVM's `clang` | 36 + 95 | doesn't build | |
+| Intel's `icx-cl` | 41 + 122 | 114 + 177 | 1.8× faster |
+| `zig cc` | 81 + 98 | 123 + 153 | 1.5× faster |
+| llvm-mingw's `clang` | 46 + 78 | 105 + 140 | 2.0× faster |
+
+What each of them needs before that is in [[Native toolchains]].
+
+## More jobs: `make -j`
+
+Seconds with more jobs, and how many times faster than with one. Each run alone, on 26
+December 2026. The first build is 400 recipes of plain shell work: a test, `sed`, a
+redirection and `mv`. The second is three of FFmpeg's libraries with gcc, where the compiler
+does nearly all the work.
+
+| 400 shell recipes | -j1 | -j2 | -j4 | -j8 | -j16 | -j32 |
+|---|---:|---:|---:|---:|---:|---:|
+| MSYS2 | 42.3 | 20.5 (2.1×) | 11.4 (3.7×) | 8.9 (4.8×) | 8.9 (4.8×) | 9.1 (4.7×) |
+| **qpsh** | **0.34** | **0.25** | **0.18** | **0.20** | **0.20** | **0.22** |
+
+| 3 FFmpeg libraries | -j1 | -j2 | -j4 | -j8 | -j16 | -j32 |
+|---|---:|---:|---:|---:|---:|---:|
+| MSYS2 | 134.0 | 69.0 (1.9×) | 40.2 (3.3×) | 29.6 (4.5×) | 27.5 (4.9×) | 27.6 (4.9×) |
+| **qpsh** | **119.3** | **63.3** (1.9×) | **36.4** (3.3×) | **27.0** (4.4×) | **24.8** (4.8×) | **24.0** (5.0×) |
+
+* A recipe takes MSYS2 about 100 ms, most of it for starting `sh`, `sed` and `mv`. It gets
+  no faster with more than 8 jobs, and 32 threads don't change that. qpsh runs all three
+  inside itself: with one job it does in a third of a second what MSYS2 does in 9 with
+  32.
+* Compiling scales alike in both, since it is gcc that runs. There qpsh is 9 to 15%
+  faster.
+
+`bench/jobs.py` measures this.
+
 ## Big files
 
 How fast a tool is once it runs. The input is 2 GiB of text like a log (512 MiB where
@@ -95,7 +138,8 @@ MSYS2: coreutils 9.0, grep 3.12, sed 4.10, gawk 5.4.2, gzip 1.15, xz 5.8.5, zstd
 * `cut` and `uniq` are that slow in MSYS2 with `LC_ALL=C` too.
 * Memory: most of these need about 10 MB whatever the size; `zstd` and `xz` on all
   cores 0.5 to 0.9 GB. `sort` keeps everything in memory, about 1.6 times the file's
-  size; GNU's uses temporary files when there isn't enough.
+  size, while three quarters of the free memory are enough for that, and uses temporary files
+  otherwise, as GNU's does.
 
 `bench/throughput.py` in the repository measures this.
 

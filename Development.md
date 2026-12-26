@@ -11,7 +11,7 @@
 | `crates/qawk` | awk |
 | `crates/qarchive` | tar, xz/lzma, zstd, bzip2 |
 | `crates/qdev` | patch, m4 |
-| `crates/organic` | organic: prefixes, pkg-config, conda-forge client (HTTP, solver), vcpkg/pixi backends; `ports/`: its recipes, which are vcpkg ports |
+| `crates/organic` | organic: prefixes, pkg-config, conda-forge client (HTTP, solver), vcpkg/pixi backends, the search for other libraries (`sources.rs`) and their builds (`source.rs`) |
 
 Everything is written against `std` and the Win32 API directly. There are
 no third-party crates. HTTP goes through WinHTTP and hashing through CNG,
@@ -61,6 +61,24 @@ cargo test -p qpsh --test organic         # pkg-config vs pkgconf, prefix activa
   `QMAKE_BLESS=C:/msys64/usr/bin/bash.exe cargo test -p qpsh --test make`.
 * The pkg-config cases live in `crates/organic/tests/`. Re-record them
   with `ORGANIC_BLESS=C:/msys64/usr/bin/bash.exe cargo test -p qpsh --test organic`.
+
+Two more need a network or another PC and aren't part of `cargo test`:
+
+* `qpsh tests/projects/build.sh gcc|clang|cl [PROJECT...]` builds 15 projects from
+  their release archives ([[Native toolchains]] has the table).
+* `python -I bench/fuzz.py shell --ref ssh:USER@HOST` runs random scripts in bash there
+  and in qpsh here.
+* `python -I bench/fuzz.py sed --ref ssh:USER@HOST` gives `sed` (or `sort`, `grep`,
+  `awk`) random scripts and input and compares output and status with GNU's, here on a
+  Linux PC (`--ref C:/msys64/usr/bin/bash.exe` uses MSYS2's, which is slower). What is still
+  different after thousands of cases are oddities of GNU's own, such as `sed` splitting an `é`.
+* `python -I bench/fuzzfiles.py` needs only Python, and checks `tar`, `gzip`, `bzip2`, `xz` and
+  `zstd` against Python's own implementations: random folders packed and unpacked,
+  archives with damage or with names that lead out of the folder, and compressed data with
+  changed or missing bytes, which must never come out as other data with status 0.
+
+What both found is in the [changes](https://github.com/monikapurpl3/qpsh/blob/main/CHANGELOG.md),
+wrong output included.
 
 Build with `CARGO_TARGET_DIR` set to a fresh folder if another qpsh is
 running from `target/`, since Windows cannot overwrite a running

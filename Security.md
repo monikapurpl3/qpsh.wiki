@@ -18,9 +18,10 @@ It installs no service and changes no registry settings. It writes to:
 |---|---|
 | `%USERPROFILE%\.qpsh\bin` | the commands, after `--install` |
 | `%USERPROFILE%\.qpsh\b` | libraries while they are being built, and the logs of one that failed |
+| `%USERPROFILE%\.qpsh\conan`, `uv` | ConanCenter's packages and the tools that build them, once you use one |
 | `~/.qpsh_history` | the commands you typed in interactive shells |
 | `%LOCALAPPDATA%\qpsh` | remembered compiler environments, `config.site` |
-| `%LOCALAPPDATA%\organic` | package index and downloads, the global environment |
+| `%LOCALAPPDATA%\organic` | package index and downloads, the global environment, build tools for libraries |
 | `.organic` in a project | the project's libraries |
 
 Deleting these removes qpsh completely (and the `PATH` entry you added).
@@ -55,6 +56,24 @@ scripts of those projects. vcpkg checks each source archive against the
 hash in its registry. `organic.lock` records which state of the registry was
 used. If you have no vcpkg, organic gets Microsoft's own from
 `github.com/microsoft/vcpkg-tool` and says so.
+
+## Libraries built from their own source
+
+For a library that neither has, organic takes the address from the project's own
+build files, from ConanCenter, or from the lists of xmake, Homebrew or Debian, and
+**builds it on your PC**. This runs the library's build files, or ConanCenter's
+recipe, with your rights. Nobody at qpsh has looked at them, and organic says
+so each time.
+
+* Those lists name a SHA-256 or a commit for each source, and a download that
+  doesn't match is refused. That proves you got what they list, not that it is
+  harmless.
+* The first `organic add` writes the SHA-256 or commit into `organic.toml`, so later
+  builds, on other PCs too, use the same source or fail.
+* For an address you give yourself, and for a git tag in a project's build files,
+  there is nothing to compare the first download with.
+* GitHub's search results are only shown. organic never picks one by itself.
+* Only `https://` addresses are taken.
 
 ## Projects you don't trust
 

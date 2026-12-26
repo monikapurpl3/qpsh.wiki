@@ -5,8 +5,9 @@ with the originals all the time; this page shows how, and where it differs.
 
 | part | compared with | result |
 |---|---|---|
-| shell | bash 5.2, [Oils spec tests](https://github.com/oils-for-unix/oils/tree/master/spec): 2,429 cases | same output and status in 83.8% |
-| shell | bash's own test suite | 77.3% of the expected lines (bash itself: 99.7%) |
+| shell | bash 5.2, [Oils spec tests](https://github.com/oils-for-unix/oils/tree/master/spec): 2,429 cases | same output and status in 86.7% |
+| shell | bash's own test suite | 87.7% of the expected lines (bash itself: 98.7%) |
+| shell | bash 5.2 on Linux: 8,000 random scripts (`bench/fuzz.py shell`) | same output and status in 99.7% |
 | shell | [bats-core](https://github.com/bats-core/bats-core) 1.14.0's own tests: 482 | 468 pass (bash: 469) |
 | shell and tools | release `configure` scripts of expat, m4, make, pcre2, sed, xz | the same `config.h` as in MSYS2, 4–8 times faster; one line differs in m4's and make's |
 | make | GNU make 4.4.1: 92 recorded cases | identical |
@@ -15,9 +16,11 @@ with the originals all the time; this page shows how, and where it differs.
 | tools and shell | MSYS2's, 236 commands and shell operations on the same input (`bench/commands.py`) | identical output |
 | all of it | FFmpeg 9.1 with MSVC, clang and gcc | the same `config.h`, working programs |
 
-The bash numbers look lower than daily use feels. About half of the differing
-Oils cases are interactive features tried without a terminal, `C:/…` paths,
-signals and process limits, which scripts seldom depend on. The scripts that run these suites and the full list of what
+The numbers of the first two look lower than daily use feels. About half of the
+differing Oils cases are interactive features tried without a terminal, `C:/…`
+paths, or for Oils' own shell. In bash's suite most of the missing lines are about
+locales that aren't UTF-8, history in scripts, lists of all variables, and
+warnings. The scripts that run these suites and the full list of what
 differs are in
 [conformance/](https://github.com/monikapurpl3/qpsh/tree/main/conformance).
 

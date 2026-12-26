@@ -19,6 +19,7 @@
 * [[Security]]
 * [[Stability and limits]]
 * [[Benchmarks]]
+* [[Projects]]
 
 **For developers**
 

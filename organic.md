@@ -1,6 +1,6 @@
 organic gets libraries for your project. It installs native, MSVC-compatible
 libraries from **conda-forge** (prebuilt) or **vcpkg** (built with your
-compiler). It also makes them visible to compilers, `./configure`, CMake,
+compiler), and builds what neither has from **the library's own source**. It also makes them visible to compilers, `./configure`, CMake,
 meson and make without any flags. What it checks and whom it trusts is
 described in [[Security]].
 
@@ -25,10 +25,11 @@ $ clang z.c -lz        # plain flags work too: INCLUDE and LIB point into the en
 | command | |
 |---|---|
 | `organic add NAME[SPEC]…` | add packages to the project and install them |
+| `organic add ADDRESS…` | the same for a repository or a source archive (`https://…`) |
 | `organic remove NAME…` | remove them (and whatever only they needed) |
 | `organic sync` | install exactly what `organic.lock` lists |
 | `organic update [NAME…]` | re-resolve to the newest allowed versions (all, or just these) |
-| `organic search TERM` | find packages on conda-forge, and in vcpkg if it is installed |
+| `organic search TERM` | find packages: conda-forge, vcpkg (if installed), ConanCenter, the lists of xmake, Homebrew and Debian, GitHub |
 | `organic info NAME` | versions, license and dependencies of a package |
 | `organic scan [DIR] [--add]` | read the project's build files: the libraries it uses, which are here, what to add for the rest (see below) |
 | `organic` | the library prefixes this directory uses, and whether they are active |
@@ -110,32 +111,71 @@ project's environment like `.organic/env`: `pkg-config`, CMake and the
 compilers find them. vcpkg versions come from its registry baseline,
 which `organic.lock` records (`# vcpkg baseline: …`), so `organic sync`
 elsewhere builds the same versions; `organic update` moves to vcpkg's
-newest baseline. A name nobody has is refused and `organic.toml` is
-left as it was.
+newest baseline.
 
 ### Libraries that neither has
 
-Some libraries aren't on conda-forge and not in vcpkg. For these organic has
-recipes of its own, mostly for the ones FFmpeg can use:
+When a library is neither on conda-forge nor in vcpkg, `organic add NAME` looks for
+it elsewhere, in this order:
 
-| | |
+| where | what it finds |
 |---|---|
-| video | `davs2`, `lcevcdec`, `openapv`, `svt-jpeg-xs`, `uavs3d`, `xavs2`, `xevd`, `xeve`, `xvidcore`, `vidstab` |
-| audio | `libbs2b`, `liblc3`, `mpeghdec`, `opencore-amr`, `shine`, `vo-amrwbenc`, `pocketsphinx` |
-| the rest | `aribb24`, `astcenc`, `libcaca`, `libklvanc`, `libplacebo`, `librist`, `zvbi` |
+| the project's own build files | the address that CMake's `FetchContent_Declare` or `ExternalProject_Add`, or a Meson wrap, names |
+| ConanCenter | a package, which its own client downloads or builds |
+| xmake's repository, Homebrew, Debian | the address of the library's source with its SHA-256 (or its commit); tens of thousands of projects |
 
-`organic add xavs2` is all it takes. vcpkg downloads the project's own source,
-checks it against the SHA-512 in the recipe and builds it with your compiler
-(MSVC or gcc), so it lands in the `[vcpkg]` section like the others. If you have no
-vcpkg (Visual Studio brings one), organic fetches it. When vcpkg gets a port of the
-same name, that one is used instead. Most take a few
-seconds and `davs2` a minute; `libplacebo` first builds the Vulkan shader compilers
-it needs, which takes several. With MSVC, `libplacebo` and `zvbi` also need `clang-cl`,
-from LLVM or Visual Studio's "C++ Clang tools". The recipes are in
-[`crates/organic/ports`](https://github.com/monikapurpl3/qpsh/tree/main/crates/organic/ports).
+organic has no list or recipes of its own. It says what it found and where, and
+builds it with the library's own CMake, Meson, `configure` or makefile:
 
-Mind the licenses: `davs2`, `xavs2`, `xvidcore`, `vidstab` and `zvbi` are GPL or
-partly GPL, and `mpeghdec` has terms of Fraunhofer's own. `organic info NAME` shows them.
+```
+$ organic add shine
+organic: shine isn't on conda-forge or in vcpkg; Debian's index has shine 4.0.1: https://deb.debian.org/debian/pool/main/s/shine/shine_4.0.1.orig.tar.gz
+organic: WARNING: shine is built on this PC, by build files or recipes that nobody at qpsh has
+organic:          checked. Small libraries take seconds, big ones long. Ctrl-C stops it.
+organic: building shine 4.0.1 with MSVC (https://deb.debian.org/debian/pool/main/s/shine/shine_4.0.1.orig.tar.gz)
+organic: shine is in C:/src/player/.organic/source (36s)
+```
+
+If nobody lists it, `organic search NAME` also shows what GitHub has. Anyone can put
+anything there, so organic takes none of it by itself; you choose one by its
+address:
+
+```
+$ organic add https://github.com/cktan/tomlc99
+$ organic add https://example.org/libthing-1.2.tar.gz
+```
+
+Either way the exact source goes into `organic.toml`, so `organic sync` builds the
+same one elsewhere:
+
+```toml
+[source]
+shine = "https://deb.debian.org/debian/pool/main/s/shine/shine_4.0.1.orig.tar.gz#sha256=733332…"
+tomlc99 = "https://github.com/cktan/tomlc99.git#commit=62ce93…"
+```
+
+* They land in `.organic/source`, and with gcc, llvm-mingw or zig in a folder of
+  that compiler's own (`.organic/source-gnu`…), so switching compilers builds them
+  again once.
+* **Some are written for Unix only** and don't build with Microsoft's headers, such
+  as `xvidcore` or `zvbi`. organic then suggests gcc: `CC=gcc organic add xvidcore`.
+  A few build with nothing on Windows; the log it names says why.
+* Tools a build needs (CMake, Meson, NASM…) are fetched for it and kept apart from
+  your project. Those written in Python run through `uv`.
+* The source of a name nobody lists isn't guessed: the name is refused and
+  `organic.toml` is left as it was.
+* Mind the license. Many of these are GPL.
+
+### autoconf, automake and libtool
+
+conda-forge has no Windows build of these, and a checkout from git often comes
+without `configure`. `organic add autoconf automake libtool` builds GNU's own
+releases once per PC (that takes a while; later projects take seconds) and adds a perl:
+
+```
+$ organic add autoconf automake libtool
+$ autoreconf -fi && ./configure && make
+```
 
 A library you built yourself works too: put its folder (the one with `include`
 and `lib`) into `ORGANIC_PREFIX`.
@@ -213,8 +253,9 @@ any `if()`, a Meson `dependency()` without `required: false`, a
 it is shown (`--enable-libfdk-aac`, `-Dglib=enabled`, `WITH_OPUS`).
 Apple-only and Unix-only parts (`if(APPLE)`, frameworks, ALSA, X11…) are
 left out, and programs the build looks for are listed apart. Each
-library maps to a conda-forge package, else a vcpkg port, else one of organic's
-own recipes (`from source`); what nobody has is listed at the end. Python packages
+library maps to a conda-forge package, else a vcpkg port, else ConanCenter or its
+own source; what nobody has is listed at the end, and what the project downloads
+itself (FetchContent) apart. Python packages
 of the same name are never picked. `organic scan --add` installs the
 missing required libraries.
 
