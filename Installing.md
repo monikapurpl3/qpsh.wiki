@@ -2,8 +2,7 @@
 
 qpsh is written in Rust with no third-party crates. It needs
 [Rust](https://rustup.rs) for the MSVC target and Visual Studio's C++ tools
-(or its Build Tools). There are no ready-made binaries, because qpsh is
-optimized for the processor it's built on:
+(or its Build Tools). There are no ready-made binaries yet.
 
 ```powershell
 git clone https://github.com/monikapurpl3/qpsh
@@ -11,9 +10,10 @@ cd qpsh
 cargo build --release -p qpsh
 ```
 
-The repository's `.cargo/config.toml` builds for the CPU you compile on
-(`target-cpu=native`) with the C runtime linked statically. Remove that
-line to build a binary for other machines.
+This makes one `qpsh.exe` that needs no other files and runs on every PC with 64-bit
+Windows and a processor with AVX2 (`x86-64-v3`: Intel since 2013, AMD since 2015). On
+an older one it says so and ends. Building only for your own processor
+(`target-cpu=native`) makes it no faster; `.cargo/config.toml` says how.
 
 ### With profile-guided optimization
 

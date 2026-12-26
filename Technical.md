@@ -119,7 +119,7 @@ profile showed why, and none of it was the design:
 
 ## Vector instructions
 
-qpsh is compiled for the processor it is built on. What that processor can do with 32 bytes at
+qpsh is compiled for processors with AVX2 (x86-64-v3). What those can do with 32 bytes at
 a time (AVX2) helps where a tool looks at every byte, and nowhere else: a shell is made of
 small decisions, and most file tools wait for Windows.
 
