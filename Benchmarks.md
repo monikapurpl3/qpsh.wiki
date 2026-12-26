@@ -9,15 +9,15 @@ take, how fast the tools get through big files, and what a small command costs.
 
 The same source, options (`--disable-doc --disable-autodetect
 --enable-gpl`) and compilers, each time from a clean environment, on 32
-threads. In seconds:
+threads:
 
 | | MSVC (`cl`) | | clang (`clang-cl`) | | gcc | |
 |---|---|---|---|---|---|---|
 | | **qpsh** | MSYS2 | **qpsh** | MSYS2 | **qpsh** | MSYS2 |
-| `configure` | **30** | 107 | **33** | 113 | **61** | 126 |
-| `make -j32` | **78** | 121 | **100** | 128 | **155** | 185 |
-| `make`, nothing to do | **0.8** | 2.9 | **1.0** | 3.3 | **0.4** | 2.6 |
-| `make install` | **1.8** | 8.4 | **2.3** | 8.2 | **1.4** | 7.2 |
+| `configure` | **30 s** | 107 s | **33 s** | 113 s | **61 s** | 126 s |
+| `make -j32` | **78 s** | 121 s | **100 s** | 128 s | **155 s** | 185 s |
+| `make`, nothing to do | **0.8 s** | 2.9 s | **1.0 s** | 3.3 s | **0.4 s** | 2.6 s |
+| `make install` | **1.8 s** | 8.4 s | **2.3 s** | 8.2 s | **1.4 s** | 7.2 s |
 
 Both environments give the same `config.h` apart from folder names, and
 all six `ffmpeg.exe` encode video. Most of the time in `make -j32` is the
@@ -29,48 +29,48 @@ libraries (x264, x265, SVT-AV1, dav1d, opus, lame, freetype and more). There
 is no MSYS2 and no manual setup: the Visual Studio environment loads by
 itself.
 
-`./configure` of other projects with MinGW gcc, in seconds:
+`./configure` of other projects with MinGW gcc:
 
 | | expat | m4 | make | pcre2 | sed | xz |
 |---|---:|---:|---:|---:|---:|---:|
-| **qpsh** | **10** | **75** | **17** | **10** | **56** | **17** |
-| MSYS2 | 86 | 314 | 110 | 73 | 231 | 122 |
+| **qpsh** | **10 s** | **75 s** | **17 s** | **10 s** | **56 s** | **17 s** |
+| MSYS2 | 86 s | 314 s | 110 s | 73 s | 231 s | 122 s |
 
 Both of these used MSYS2 with bash 5.2; the rest of this page a current one.
 
 ### With every compiler
 
 FFmpeg again, with `--disable-doc --disable-autodetect` and `make -j32`, one build at a
-time on 26 December 2026. Seconds for `configure` + `make`:
+time on 26 December 2026. `configure` + `make`:
 
 | | qpsh | MSYS2 | qpsh is |
 |---|---:|---:|---:|
-| gcc (MinGW) | 50 + 129 | 112 + 178 | 1.6× faster |
-| `cl` | 28 + 83 | 96 + 134 | 2.1× faster |
-| `clang-cl` | 31 + 104 | 100 + 152 | 1.9× faster |
-| LLVM's `clang` | 36 + 95 | doesn't build | |
-| Intel's `icx-cl` | 41 + 122 | 114 + 177 | 1.8× faster |
-| `zig cc` | 81 + 98 | 123 + 153 | 1.5× faster |
-| llvm-mingw's `clang` | 46 + 78 | 105 + 140 | 2.0× faster |
+| gcc (MinGW) | 50 s + 129 s | 112 s + 178 s | 1.6× faster |
+| `cl` | 28 s + 83 s | 96 s + 134 s | 2.1× faster |
+| `clang-cl` | 31 s + 104 s | 100 s + 152 s | 1.9× faster |
+| LLVM's `clang` | 36 s + 95 s | doesn't build | |
+| Intel's `icx-cl` | 41 s + 122 s | 114 s + 177 s | 1.8× faster |
+| `zig cc` | 81 s + 98 s | 123 s + 153 s | 1.5× faster |
+| llvm-mingw's `clang` | 46 s + 78 s | 105 s + 140 s | 2.0× faster |
 
 What each of them needs before that is in [[Native toolchains]].
 
 ## More jobs: `make -j`
 
-Seconds with more jobs, and how many times faster than with one. Each run alone, on 26
+The time with more jobs, and how many times faster than with one. Each run alone, on 26
 December 2026. The first build is 400 recipes of plain shell work: a test, `sed`, a
 redirection and `mv`. The second is three of FFmpeg's libraries with gcc, where the compiler
 does nearly all the work.
 
 | 400 shell recipes | -j1 | -j2 | -j4 | -j8 | -j16 | -j32 |
 |---|---:|---:|---:|---:|---:|---:|
-| MSYS2 | 42.3 | 20.5 (2.1×) | 11.4 (3.7×) | 8.9 (4.8×) | 8.9 (4.8×) | 9.1 (4.7×) |
-| **qpsh** | **0.34** | **0.25** | **0.18** | **0.20** | **0.20** | **0.22** |
+| MSYS2 | 42.3 s | 20.5 s (2.1×) | 11.4 s (3.7×) | 8.9 s (4.8×) | 8.9 s (4.8×) | 9.1 s (4.7×) |
+| **qpsh** | **0.34 s** | **0.25 s** | **0.18 s** | **0.20 s** | **0.20 s** | **0.22 s** |
 
 | 3 FFmpeg libraries | -j1 | -j2 | -j4 | -j8 | -j16 | -j32 |
 |---|---:|---:|---:|---:|---:|---:|
-| MSYS2 | 134.0 | 69.0 (1.9×) | 40.2 (3.3×) | 29.6 (4.5×) | 27.5 (4.9×) | 27.6 (4.9×) |
-| **qpsh** | **119.3** | **63.3** (1.9×) | **36.4** (3.3×) | **27.0** (4.4×) | **24.8** (4.8×) | **24.0** (5.0×) |
+| MSYS2 | 134.0 s | 69.0 s (1.9×) | 40.2 s (3.3×) | 29.6 s (4.5×) | 27.5 s (4.9×) | 27.6 s (4.9×) |
+| **qpsh** | **119.3 s** | **63.3 s** (1.9×) | **36.4 s** (3.3×) | **27.0 s** (4.4×) | **24.8 s** (4.8×) | **24.0 s** (5.0×) |
 
 * A recipe takes MSYS2 about 100 ms, most of it for starting `sh`, `sed` and `mv`. It gets
   no faster with more than 8 jobs, and 32 threads don't change that. qpsh runs all three

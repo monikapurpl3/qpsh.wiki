@@ -13,10 +13,11 @@ qpsh loads a toolchain's environment the moment it is needed:
   `llvm-*` tools are found in LLVM's own folder in Program Files, or in
   Visual Studio's copy, when they aren't on `PATH`.
 * **CMake, Meson and Ninja** get the environment of the compiler in `CC`:
-  Intel's for `icx`, none for gcc, llvm-mingw and zig, else MSVC's. If
-  neither `CC` nor `CXX` is set and the project's libraries are for MSVC,
-  CMake is told to use `cl`; by itself it would take the first gcc on
-  `PATH`, which can't link them.
+  Intel's for `icx`, none for gcc, llvm-mingw and zig, else MSVC's. With
+  neither `CC` nor `CXX` set, a new build folder is for the gcc on `PATH`
+  (w64devkit's, for example), as it would be without qpsh. Without a gcc, or
+  when the project has libraries from organic, which are for MSVC then, it is
+  for `cl`.
 * **cargo and rustc** find MSVC without help. In a project with organic
   libraries they get its environment anyway, so that C code in crates finds
   both.
